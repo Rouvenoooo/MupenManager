@@ -1,0 +1,23 @@
+﻿# Build output
+bin/
+obj/
+/MupenManager/
+
+# Local / personal runtime data
+Config/manager.json
+Config/
+Autosaves/
+Backups/
+Emulator/
+GameData/
+Games/
+Luas/
+Movies/
+Savestates/
+Tools/
+Videos/
+Covers/custom/
+mario_pos.txt
+*.user
+*.suo
+.vs/

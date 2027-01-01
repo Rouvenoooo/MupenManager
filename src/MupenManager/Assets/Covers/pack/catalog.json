@@ -1,0 +1,891 @@
+{
+  "schema": 1,
+  "name": "MupenManager Mod Cover Pack",
+  "source": "Curated title art from the Super Mario 64 Hacks Wiki (mario64hacks.fandom.com), retrieved 2026-12-30; each entry records its source page and image.",
+  "entries": [
+    {
+      "title": "Mario Adventure 2",
+      "aliases": [],
+      "file": "mario-adventure-2.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Mario_Adventure_2",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/4/48/Mario_Adventure_2.png/revision/latest"
+    },
+    {
+      "title": "B3313",
+      "aliases": [],
+      "file": "b3313.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/B3313",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/e/ea/B3313.png/revision/latest"
+    },
+    {
+      "title": "Universal Constellation",
+      "aliases": [],
+      "file": "universal-constellation.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Universal_Constellation",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/5/57/UniversalConstellation.png/revision/latest"
+    },
+    {
+      "title": "SM64: Decades Later",
+      "aliases": [
+        "SM64 Decades Later",
+        "Super Mario 64: Decades Later",
+        "Super Mario 64 Decades Later"
+      ],
+      "file": "sm64-decades-later.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/SM64%3A_Decades_Later",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/c/c5/SM64_Decades_Later.png/revision/latest"
+    },
+    {
+      "title": "Star Revenge 6.25: Luigi's Adventure DX",
+      "aliases": [],
+      "file": "star-revenge-6-25-luigi-s-adventure-dx.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Star_Revenge_6.25%3A_Luigi%27s_Adventure_DX",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/9/96/SR6.25_Title.png/revision/latest"
+    },
+    {
+      "title": "Super Mario Fantasy 64",
+      "aliases": [
+        "Super Mario 64: Fantasy 64",
+        "Super Mario 64 Fantasy 64",
+        "SM64: Fantasy 64",
+        "SM64 Fantasy 64"
+      ],
+      "file": "super-mario-fantasy-64.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_Fantasy_64",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/3/3a/Supermariofantasy.PNG/revision/latest"
+    },
+    {
+      "title": "Super Mario 64: Ocarina of Time",
+      "aliases": [
+        "SM64 Ocarina of Time",
+        "Super Mario 64 Ocarina of Time",
+        "SM64 OoT",
+        "SM64: Ocarina of Time"
+      ],
+      "file": "super-mario-64-ocarina-of-time.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_64%3A_Ocarina_of_Time",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/4/47/Title_SM64OOT.png/revision/latest"
+    },
+    {
+      "title": "Super Mario 64 1.5 Ztar Attack!",
+      "aliases": [
+        "Super Mario 64 1.5 - Ztar Attack",
+        "SM64 1.5 Ztar Attack",
+        "SM64 1.5 - Ztar Attack",
+        "Super Mario 64: 1.5 Ztar Attack!",
+        "SM64: 1.5 Ztar Attack!",
+        "SM64 1.5 Ztar Attack!"
+      ],
+      "file": "super-mario-64-1-5-ztar-attack.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_64_1.5_Ztar_Attack%21",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/c/c1/Title_SM641.5ZA.png/revision/latest"
+    },
+    {
+      "title": "Ztar Attack Rebooted",
+      "aliases": [
+        "Super Mario 64 Ztar Attack Rebooted",
+        "SM64 Ztar Attack Rebooted"
+      ],
+      "file": "ztar-attack-rebooted.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Ztar_Attack_Rebooted",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/8/88/SM64ZAR.jpeg/revision/latest"
+    },
+    {
+      "title": "Super Mario New Comet",
+      "aliases": [
+        "Super Mario 64: New Comet",
+        "Super Mario 64 New Comet",
+        "SM64: New Comet",
+        "SM64 New Comet"
+      ],
+      "file": "super-mario-new-comet.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_New_Comet",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/e/eb/SuperMarioNewComet.PNG/revision/latest"
+    },
+    {
+      "title": "Super Luigi 64: The Flower Cup",
+      "aliases": [],
+      "file": "super-luigi-64-the-flower-cup.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Luigi_64_The_Flower_Cup",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/4/46/Sl64tfc.png/revision/latest"
+    },
+    {
+      "title": "Super Mario 65: The Rainbow Stars",
+      "aliases": [
+        "Super Mario 64: 65: The Rainbow Stars",
+        "Super Mario 64 65: The Rainbow Stars",
+        "SM64: 65: The Rainbow Stars",
+        "SM64 65: The Rainbow Stars"
+      ],
+      "file": "super-mario-65-the-rainbow-stars.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_65_The_Rainbow_Stars",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/5/52/Title_SM65.png/revision/latest"
+    },
+    {
+      "title": "Super Mario 74",
+      "aliases": [
+        "Super Mario 74: Chaos Edition",
+        "Super Mario 74 Chaos Edition",
+        "SM74",
+        "Super Mario 64: 74",
+        "Super Mario 64 74",
+        "SM64: 74",
+        "SM64 74"
+      ],
+      "file": "super-mario-74.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_74%3A_Chaos_Edition",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/f/f4/SuperMario74.PNG/revision/latest"
+    },
+    {
+      "title": "Super Mario 64 Twisted Adventures",
+      "aliases": [
+        "Super Mario 64: Twisted Adventures",
+        "SM64: Twisted Adventures",
+        "SM64 Twisted Adventures"
+      ],
+      "file": "super-mario-64-twisted-adventures.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_64_Twisted_Adventures",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/b/b7/SM64_Twisted_Adventures_2.0.png/revision/latest"
+    },
+    {
+      "title": "Super Mario 64 Shining Stars",
+      "aliases": [
+        "Super Mario 64: Shining Stars",
+        "SM64: Shining Stars",
+        "SM64 Shining Stars"
+      ],
+      "file": "super-mario-64-shining-stars.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_64_Shining_Stars",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/d/d2/Title_SM64SS.png/revision/latest"
+    },
+    {
+      "title": "Super Mario Parallel Stars",
+      "aliases": [
+        "Super Mario 64: Parallel Stars",
+        "Super Mario 64 Parallel Stars",
+        "SM64: Parallel Stars",
+        "SM64 Parallel Stars"
+      ],
+      "file": "super-mario-parallel-stars.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_Parallel_Stars",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/9/9a/Smparallelstarslogo.jpg/revision/latest"
+    },
+    {
+      "title": "SM64 Shining Stars Repainted",
+      "aliases": [
+        "SM64: Shining Stars Repainted",
+        "Super Mario 64: Shining Stars Repainted",
+        "Super Mario 64 Shining Stars Repainted"
+      ],
+      "file": "sm64-shining-stars-repainted.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/SM64_Shining_Stars_Repainted",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/7/73/SS1R.png/revision/latest"
+    },
+    {
+      "title": "Super Mario Star Road: The Green Comet",
+      "aliases": [
+        "SM64 Star Road: The Green Comet",
+        "Star Road: The Green Comet",
+        "Star Road The Green Comet",
+        "Super Mario 64: Star Road: The Green Comet",
+        "Super Mario 64 Star Road: The Green Comet",
+        "SM64: Star Road: The Green Comet"
+      ],
+      "file": "super-mario-star-road-the-green-comet.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_Star_Road%3A_The_Green_Comet",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/e/e0/SMSRGC.png/revision/latest"
+    },
+    {
+      "title": "Star Revenge 4.9: Adulterated Reality",
+      "aliases": [],
+      "file": "star-revenge-4-9-adulterated-reality.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Star_Revenge_4.9%3A_Adulterated_Reality",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/f/f8/SR4.9_Title.png/revision/latest"
+    },
+    {
+      "title": "All Star Adventure",
+      "aliases": [],
+      "file": "all-star-adventure.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/All_Star_Adventure",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/3/3c/Snap-ASA.png/revision/latest"
+    },
+    {
+      "title": "Super Mario New Star",
+      "aliases": [
+        "Super Mario 64: New Star",
+        "Super Mario 64 New Star",
+        "SM64: New Star",
+        "SM64 New Star"
+      ],
+      "file": "super-mario-new-star.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_New_Star",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/2/20/NewStarNewTitle.png/revision/latest"
+    },
+    {
+      "title": "Super Mario 76: Strange Adventure",
+      "aliases": [
+        "Super Mario 64: 76: Strange Adventure",
+        "Super Mario 64 76: Strange Adventure",
+        "SM64: 76: Strange Adventure",
+        "SM64 76: Strange Adventure"
+      ],
+      "file": "super-mario-76-strange-adventure.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_76%3A_Strange_Adventure",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/1/10/Sm76.png/revision/latest"
+    },
+    {
+      "title": "Tower of Delight",
+      "aliases": [],
+      "file": "tower-of-delight.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Tower_of_Delight",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/8/86/Tower_of_Delight.jpg/revision/latest"
+    },
+    {
+      "title": "Super Mario Island",
+      "aliases": [
+        "Super Mario 64: Island",
+        "Super Mario 64 Island",
+        "SM64: Island",
+        "SM64 Island"
+      ],
+      "file": "super-mario-island.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_Island",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/d/d5/SuperMarioisland.PNG/revision/latest"
+    },
+    {
+      "title": "Star Revenge 3.5: Vacation of Cursed Dreams",
+      "aliases": [],
+      "file": "star-revenge-3-5-vacation-of-cursed-dreams.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Star_Revenge_3.5%3A_Vacation_of_Cursed_Dreams",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/8/89/Title_SR3.5_1.1-0.png/revision/latest"
+    },
+    {
+      "title": "Shining Stars 3: Sanctuary of the Star Comet",
+      "aliases": [
+        "Super Mario 64 Shining Stars 3",
+        "SM64 Shining Stars 3",
+        "Shining Stars 3"
+      ],
+      "file": "shining-stars-3-sanctuary-of-the-star-comet.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Shining_Stars_3%3A_Sanctuary_of_the_Star_Comet",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/0/06/SS3_SotSc_Title.png/revision/latest"
+    },
+    {
+      "title": "Super Mario 64: The Green Stars",
+      "aliases": [
+        "SM64 The Green Stars",
+        "SM64: The Green Stars",
+        "Super Mario 64 The Green Stars",
+        "The Green Stars"
+      ],
+      "file": "super-mario-64-the-green-stars.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_64_The_Green_Stars",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/3/3f/The_Green_Stars_Title_Screen.png/revision/latest"
+    },
+    {
+      "title": "Star Revenge 7.5: Kedowser's Return",
+      "aliases": [],
+      "file": "star-revenge-7-5-kedowser-s-return.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Star_Revenge_7.5%3A_Kedowser%27s_Return",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/e/e3/Starrevenge7.5.PNG/revision/latest"
+    },
+    {
+      "title": "Super Luigi 64: Bowser's Return",
+      "aliases": [
+        "Super Luigi 64 Bowsers Return"
+      ],
+      "file": "super-luigi-64-bowser-s-return.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Luigi_64_Bowsers_Return",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/2/2c/SL64BowsersReturn.png/revision/latest"
+    },
+    {
+      "title": "Super Mario 64 Land",
+      "aliases": [
+        "Super Mario 64: Land",
+        "SM64: Land",
+        "SM64 Land"
+      ],
+      "file": "super-mario-64-land.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_64_Land",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/a/a1/Super_Mario_64_Land_Logo.png/revision/latest"
+    },
+    {
+      "title": "Super Mario Star Road",
+      "aliases": [
+        "SM64 Star Road",
+        "SM64: Star Road",
+        "Star Road",
+        "Super Mario 64: Star Road",
+        "Super Mario 64 Star Road"
+      ],
+      "file": "super-mario-star-road.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_Star_Road",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/1/1a/TITLE_SR.png/revision/latest"
+    },
+    {
+      "title": "SM64: Last Impact",
+      "aliases": [
+        "Super Mario 64: Last Impact",
+        "Super Mario 64 Last Impact",
+        "SM64 Last Impact"
+      ],
+      "file": "sm64-last-impact.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/SM64%3A_Last_Impact",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/1/1e/SM64LastImpact_BoxArtbyMartyste.png/revision/latest"
+    },
+    {
+      "title": "Mario Adventure",
+      "aliases": [],
+      "file": "mario-adventure.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Mario_Adventure",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/d/d4/MarioAdventure.PNG/revision/latest"
+    },
+    {
+      "title": "Star Revenge 1.5: Star Takeover Redone",
+      "aliases": [],
+      "file": "star-revenge-1-5-star-takeover-redone.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Star_Revenge_1.5%3A_Star_Takeover_Redone",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/c/c7/Title_SR1.5_STR.png/revision/latest"
+    },
+    {
+      "title": "Shining Stars 2: Mirror Madness",
+      "aliases": [
+        "Super Mario 64 Shining Stars 2",
+        "SM64 Shining Stars 2",
+        "Shining Stars 2"
+      ],
+      "file": "shining-stars-2-mirror-madness.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Shining_Stars_2%3A_Mirror_Madness",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/b/be/Title_SS2.png/revision/latest"
+    },
+    {
+      "title": "Star Revenge 0: Galaxy of Origins",
+      "aliases": [],
+      "file": "star-revenge-0-galaxy-of-origins.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Star_Revenge_0%3A_Galaxy_of_Origins",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/b/bb/SR0GoO.png/revision/latest"
+    },
+    {
+      "title": "Star Revenge 7: Park of Time",
+      "aliases": [],
+      "file": "star-revenge-7-park-of-time.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Star_Revenge_7%3A_Park_of_Time",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/6/68/Sr7.PNG/revision/latest"
+    },
+    {
+      "title": "Star Revenge 8: Scepter of Hope",
+      "aliases": [],
+      "file": "star-revenge-8-scepter-of-hope.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Star_Revenge_8%3A_Scepter_of_Hope",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/c/c1/Title_SR8_v1.3-0.png/revision/latest"
+    },
+    {
+      "title": "Super Mario and the Cursed Castles",
+      "aliases": [
+        "Super Mario 64: and the Cursed Castles",
+        "Super Mario 64 and the Cursed Castles",
+        "SM64: and the Cursed Castles",
+        "SM64 and the Cursed Castles"
+      ],
+      "file": "super-mario-and-the-cursed-castles.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_and_the_Cursed_Castles",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/1/1e/Cursed_Castles_Title.png/revision/latest"
+    },
+    {
+      "title": "Omega Mario 64",
+      "aliases": [],
+      "file": "omega-mario-64.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Omega_Mario_64",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/6/62/Omegamario64.png/revision/latest"
+    },
+    {
+      "title": "Super Mario 64 Chaos Edition",
+      "aliases": [
+        "Super Mario 64: Chaos Edition",
+        "SM64: Chaos Edition",
+        "SM64 Chaos Edition"
+      ],
+      "file": "super-mario-64-chaos-edition.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_64_Chaos_Edition",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/e/e1/Chaos_Edition_Thumbnail.jpg/revision/latest"
+    },
+    {
+      "title": "Another Mario Adventure",
+      "aliases": [],
+      "file": "another-mario-adventure.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Another_Mario_Adventure",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/8/85/AMA.png/revision/latest"
+    },
+    {
+      "title": "Shotgun Mario 64",
+      "aliases": [],
+      "file": "shotgun-mario-64.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Shotgun_Mario_64",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/d/da/Shotgun_Mario.png/revision/latest"
+    },
+    {
+      "title": "Super Mario and the Grand Star",
+      "aliases": [
+        "Super Mario 64: and the Grand Star",
+        "Super Mario 64 and the Grand Star",
+        "SM64: and the Grand Star",
+        "SM64 and the Grand Star"
+      ],
+      "file": "super-mario-and-the-grand-star.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_and_the_Grand_Star",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/5/57/SMandtheGrandStar.PNG/revision/latest"
+    },
+    {
+      "title": "Star Revenge 2.5: Remnant of Doom",
+      "aliases": [],
+      "file": "star-revenge-2-5-remnant-of-doom.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Star_Revenge_2.5%3A_Remnant_of_Doom",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/2/2b/Title_SR2.5_1.2.png/revision/latest"
+    },
+    {
+      "title": "Luigi's Mansion 64",
+      "aliases": [],
+      "file": "luigi-s-mansion-64.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Luigi%27s_Mansion_64",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/7/77/Title_LM64.png/revision/latest"
+    },
+    {
+      "title": "Star Revenge Redone",
+      "aliases": [],
+      "file": "star-revenge-redone.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Star_Revenge_Redone",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/3/3c/1.3.2.0.png/revision/latest"
+    },
+    {
+      "title": "Super Mario & Planet Stardust's Rampage",
+      "aliases": [
+        "Super Mario and Planet Stardust's Rampage",
+        "Super Mario & Planet Stardust Rampage",
+        "Super Mario 64: & Planet Stardust's Rampage",
+        "Super Mario 64 & Planet Stardust's Rampage",
+        "SM64: & Planet Stardust's Rampage",
+        "SM64 & Planet Stardust's Rampage"
+      ],
+      "file": "super-mario-and-planet-stardust-s-rampage.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_%26_Planet_Stardust%27s_Rampage",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/f/f3/Title_SM%26PSR.png/revision/latest"
+    },
+    {
+      "title": "Super Mario 64 Koopa Power",
+      "aliases": [
+        "Super Mario 64: Koopa Power",
+        "SM64: Koopa Power",
+        "SM64 Koopa Power"
+      ],
+      "file": "super-mario-64-koopa-power.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_64_Koopa_Power",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/5/52/Title_Koopa_Power-0.png/revision/latest"
+    },
+    {
+      "title": "Eureka",
+      "aliases": [],
+      "file": "eureka.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Eureka",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/b/b2/Eureka.png/revision/latest"
+    },
+    {
+      "title": "Takua 64",
+      "aliases": [
+        "Takua 64 (Bionicle64)",
+        "Bionicle64"
+      ],
+      "file": "takua-64.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Takua_64",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/5/54/Takua64.png/revision/latest"
+    },
+    {
+      "title": "Ztar Attack 2: A Blast to the Past",
+      "aliases": [],
+      "file": "ztar-attack-2-a-blast-to-the-past.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Ztar_Attack_2%3A_A_Blast_to_the_Past",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/1/1d/Title_ZA2.png/revision/latest"
+    },
+    {
+      "title": "Star Revenge 2: Act 1 - To the Moon",
+      "aliases": [
+        "Star Revenge 2 Act 1: To the Moon",
+        "Star Revenge 2: (Act 1) To The Moon",
+        "Star Revenge 2 Act I: To the Moon"
+      ],
+      "file": "star-revenge-2-act-1-to-the-moon.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Star_Revenge_2%3A_%28Act_1%29_To_The_Moon",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/a/aa/TTM_1.3.jpg/revision/latest"
+    },
+    {
+      "title": "Thousand Year Door 64",
+      "aliases": [
+        "Thousand-Year Door 64"
+      ],
+      "file": "thousand-year-door-64.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Thousand_Year_Door_64",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/d/da/ThousandYearDoor64.PNG/revision/latest"
+    },
+    {
+      "title": "Super Mario Odyssey 64",
+      "aliases": [
+        "Super Mario Odyssey 64 (Recreation)",
+        "Super Mario Odyssey 64 (Physics Mod)",
+        "SM64 Odyssey 64",
+        "Super Mario 64: Odyssey 64",
+        "Super Mario 64 Odyssey 64",
+        "SM64: Odyssey 64"
+      ],
+      "file": "super-mario-odyssey-64.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_Odyssey_64",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/f/f1/Super_Mario_Odyssey_64.jpeg/revision/latest"
+    },
+    {
+      "title": "SM64 Openworld Quest",
+      "aliases": [
+        "SM64 Openworld Edition",
+        "SM64 Open World Quest",
+        "Super Mario 64 Openworld Quest",
+        "SM64: Openworld Quest",
+        "Super Mario 64: Openworld Quest"
+      ],
+      "file": "sm64-openworld-quest.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/SM64_Openworld_Quest",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/4/4d/Title_SM64OWQ.png/revision/latest"
+    },
+    {
+      "title": "Star Revenge 5.5: Destroyed Memories",
+      "aliases": [],
+      "file": "star-revenge-5-5-destroyed-memories.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Star_Revenge_5.5%3A_Destroyed_Memories",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/7/7b/Title_SR5.5.png/revision/latest"
+    },
+    {
+      "title": "Mario Party 64",
+      "aliases": [],
+      "file": "mario-party-64.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Mario_Party_64",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/1/11/Mario_Party_64.png/revision/latest"
+    },
+    {
+      "title": "Super Mario 64 Peach's Memory",
+      "aliases": [
+        "Super Mario 64: Peach's Memory",
+        "SM64: Peach's Memory",
+        "SM64 Peach's Memory"
+      ],
+      "file": "super-mario-64-peach-s-memory.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_64_Peach%27s_Memory",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/9/9f/SuperMario64PeachsMemory1.png/revision/latest"
+    },
+    {
+      "title": "Super Mario: Integration of Fragments",
+      "aliases": [
+        "Super Mario Integration of Fragments",
+        "SM64 Integration of Fragments",
+        "Integration of Fragments",
+        "SM64: Integration of Fragments",
+        "Super Mario 64: Integration of Fragments",
+        "Super Mario 64 Integration of Fragments"
+      ],
+      "file": "super-mario-integration-of-fragments.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_Integration_of_Fragments",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/9/9e/SuperMarioIntegrationofFragments.PNG/revision/latest"
+    },
+    {
+      "title": "King Boo's Revenge X",
+      "aliases": [],
+      "file": "king-boo-s-revenge-x.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/King_Boo%27s_Revenge_X",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/b/b9/KingBoosRevengeX.jpg/revision/latest"
+    },
+    {
+      "title": "King Boo's Revenge 2",
+      "aliases": [],
+      "file": "king-boo-s-revenge-2.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/King_Boo%27s_Revenge_2",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/a/a6/Title_KBR2.png/revision/latest"
+    },
+    {
+      "title": "Super Mario Treasure World: Dream Edition",
+      "aliases": [
+        "Super Mario Treasure World Dream Edition",
+        "SM64 Treasure World Dream Edition",
+        "Super Mario 64: Treasure World: Dream Edition",
+        "Super Mario 64 Treasure World: Dream Edition",
+        "SM64: Treasure World: Dream Edition",
+        "SM64 Treasure World: Dream Edition"
+      ],
+      "file": "super-mario-treasure-world-dream-edition.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_Treasure_World%3A_Dream_Edition",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/5/5e/SMTreasureWorldDreamEdition.jpg/revision/latest"
+    },
+    {
+      "title": "Super Mario Treasure World",
+      "aliases": [
+        "SM64 Treasure World",
+        "Super Mario 64: Treasure World",
+        "Super Mario 64 Treasure World",
+        "SM64: Treasure World"
+      ],
+      "file": "super-mario-treasure-world.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_Treasure_World",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/f/fc/Title_SMTW.png/revision/latest"
+    },
+    {
+      "title": "Super Mario: Invasion of Chuckya",
+      "aliases": [
+        "Super Mario Invasion of Chuckya",
+        "SM64 Invasion of Chuckya",
+        "SM64: Invasion of Chuckya",
+        "Super Mario 64: Invasion of Chuckya",
+        "Super Mario 64 Invasion of Chuckya"
+      ],
+      "file": "super-mario-invasion-of-chuckya.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario%3A_Invasion_of_Chuckya",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/8/87/InvasionofChuckya.png/revision/latest"
+    },
+    {
+      "title": "Super Mario 64 SezNative Reminisence",
+      "aliases": [
+        "Super Mario 64 SezNative Reminiscence",
+        "SM64 SezNative Reminiscence",
+        "Super Mario SezNative Reminisence",
+        "Super Mario 64: SezNative Reminisence",
+        "SM64: SezNative Reminisence",
+        "SM64 SezNative Reminisence"
+      ],
+      "file": "super-mario-64-seznative-reminisence.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_64_SezNative_Reminisence",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/3/3a/SuperMario64SezNativeReminiscence.PNG/revision/latest"
+    },
+    {
+      "title": "SM64: Beyond the Cursed Mirror",
+      "aliases": [
+        "Super Mario 64: Beyond the Cursed Mirror",
+        "Super Mario 64 Beyond the Cursed Mirror",
+        "SM64 Beyond the Cursed Mirror"
+      ],
+      "file": "sm64-beyond-the-cursed-mirror.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/SM64%3A_Beyond_the_Cursed_Mirror",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/1/11/SM64BeyondtheCursedMirror.PNG/revision/latest"
+    },
+    {
+      "title": "Phenomena 64",
+      "aliases": [
+        "Phenomena"
+      ],
+      "file": "phenomena-64.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Phenomena",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/d/dc/Phenomena.PNG/revision/latest"
+    },
+    {
+      "title": "SM64 The Dark Stars",
+      "aliases": [
+        "SM64: The Dark Stars",
+        "Super Mario 64: The Dark Stars",
+        "Super Mario 64 The Dark Stars"
+      ],
+      "file": "sm64-the-dark-stars.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/SM64_The_Dark_Stars",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/a/ab/SM64TheDarkStars.PNG/revision/latest"
+    },
+    {
+      "title": "Star Revenge 2: Act 2 - Night of Doom",
+      "aliases": [
+        "Star Revenge 2 Act 2: Night of Doom",
+        "Star Revenge 2 Act II: Night of Doom"
+      ],
+      "file": "star-revenge-2-act-2-night-of-doom.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Star_Revenge_2_Act_2%3A_Night_of_Doom",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/1/11/Title_Act_2_Night_of_Doom.png/revision/latest"
+    },
+    {
+      "title": "Super Mario 74: Ten Years After",
+      "aliases": [
+        "Super Mario 74 Ten Years After",
+        "SM74 Ten Years After",
+        "Super Mario 64: 74: Ten Years After",
+        "Super Mario 64 74: Ten Years After",
+        "SM64: 74: Ten Years After",
+        "SM64 74: Ten Years After"
+      ],
+      "file": "super-mario-74-ten-years-after.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_74_-_Ten_Years_After",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/7/7f/SM74xEE.png/revision/latest"
+    },
+    {
+      "title": "Super Mario 74: Extreme Edition",
+      "aliases": [
+        "Super Mario 74 Extreme Edition",
+        "Super Mario 74 Extreme: Chaos Edition",
+        "SM74 Extreme Edition",
+        "Super Mario 64: 74: Extreme Edition",
+        "Super Mario 64 74: Extreme Edition",
+        "SM64: 74: Extreme Edition",
+        "SM64 74: Extreme Edition"
+      ],
+      "file": "super-mario-74-extreme-edition.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_74%3A_Extreme_Edition",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/6/60/SuperMario74EE_New.png/revision/latest"
+    },
+    {
+      "title": "Super Mario Star Road Retooled",
+      "aliases": [
+        "Star Road Retooled",
+        "SM64 Star Road Retooled",
+        "SM64 Star Road: Retooled",
+        "Super Mario 64: Star Road Retooled",
+        "Super Mario 64 Star Road Retooled",
+        "SM64: Star Road Retooled"
+      ],
+      "file": "super-mario-star-road-retooled.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_Star_Road_Retooled",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/0/08/SRR-logo.jpg/revision/latest"
+    },
+    {
+      "title": "SM64 Stars of Reincarnation",
+      "aliases": [
+        "Super Mario 64 Stars of Reincarnation",
+        "SM64: Stars of Reincarnation",
+        "Super Mario 64: Stars of Reincarnation"
+      ],
+      "file": "sm64-stars-of-reincarnation.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/SM64_Stars_of_Reincarnation",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/e/ed/SM64_Stars_of_Reincarnation.png/revision/latest"
+    },
+    {
+      "title": "Mario in the Multiverse",
+      "aliases": [],
+      "file": "mario-in-the-multiverse.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Mario_in_the_Multiverse",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/5/5b/Mario_in_the_Multiverse.png/revision/latest"
+    },
+    {
+      "title": "Lost Universe 1.5: Kappowser's Legacy",
+      "aliases": [
+        "SM64 Lost Universe 1.5 Kappowser's Legacy",
+        "Super Mario 64 Lost Universe 1.5 Kappowser's Legacy",
+        "Lost Universe 1.5"
+      ],
+      "file": "lost-universe-1-5-kappowser-s-legacy.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Lost_Universe_1.5_Kappowser%27s_Legacy",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/d/d2/Lostuniverse1.5.png/revision/latest"
+    },
+    {
+      "title": "Serene Fusion",
+      "aliases": [],
+      "file": "serene-fusion.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Serene_Fusion",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/9/9e/PJSF.png/revision/latest"
+    },
+    {
+      "title": "Transcending the Rainbow",
+      "aliases": [],
+      "file": "transcending-the-rainbow.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Transcending_the_Rainbow",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/3/3f/TranscendingtheRainbow.png/revision/latest"
+    },
+    {
+      "title": "Silver Stars of Wisdom",
+      "aliases": [],
+      "file": "silver-stars-of-wisdom.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Silver_Stars_of_Wisdom",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/e/ed/SSoW.png/revision/latest"
+    },
+    {
+      "title": "Super Joan Bros 64 3",
+      "aliases": [],
+      "file": "super-joan-bros-64-3.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Joan_Bros_64_3",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/4/49/Sjb64_3_real_logo.png/revision/latest"
+    },
+    {
+      "title": "Super Mario Apocalypse '21",
+      "aliases": [
+        "Super Mario Apocalypse 2021",
+        "Super Mario Apocalypse (2021)",
+        "Super Mario 64: Apocalypse '21",
+        "Super Mario 64 Apocalypse '21",
+        "SM64: Apocalypse '21",
+        "SM64 Apocalypse '21"
+      ],
+      "file": "super-mario-apocalypse-21.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_Apocalypse_%282021%29",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/f/fb/SMA2021.png/revision/latest"
+    },
+    {
+      "title": "Super Mario and the Monstrous Manor",
+      "aliases": [
+        "Super Mario 64: and the Monstrous Manor",
+        "Super Mario 64 and the Monstrous Manor",
+        "SM64: and the Monstrous Manor",
+        "SM64 and the Monstrous Manor"
+      ],
+      "file": "super-mario-and-the-monstrous-manor.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Super_Mario_and_the_Monstrous_Manor",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/3/3b/Super_Mario_and_the_Monstrous_Manor.png/revision/latest"
+    },
+    {
+      "title": "Fractured Multiverse",
+      "aliases": [],
+      "file": "fractured-multiverse.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Fractured_Multiverse",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/0/04/FracturedMultiverse.png/revision/latest"
+    },
+    {
+      "title": "Mario's Nightmare 64",
+      "aliases": [],
+      "file": "mario-s-nightmare-64.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Mario%27s_Nightmare_64",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/5/5a/MN64v1.3-Logo.png/revision/latest"
+    },
+    {
+      "title": "Mario Builder 64",
+      "aliases": [],
+      "file": "mario-builder-64.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Mario_Builder_64",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/1/1f/Mario_Builder_64.png/revision/latest"
+    },
+    {
+      "title": "SM64 Sapphire",
+      "aliases": [
+        "Super Mario 64 Sapphire",
+        "SM64: Sapphire",
+        "Super Mario 64: Sapphire"
+      ],
+      "file": "sm64-sapphire.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/SM64_Sapphire",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/f/f2/Title_Sapphire.png/revision/latest"
+    },
+    {
+      "title": "Dream 64",
+      "aliases": [],
+      "file": "dream-64.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Dream_64",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/c/c9/Dream64.png/revision/latest"
+    },
+    {
+      "title": "SM64 Royal Legacy: Definitive Edition",
+      "aliases": [
+        "SM64 Royal Legacy Definitive Edition",
+        "SM64 Royal Legacy",
+        "Super Mario 64 Royal Legacy: Definitive Edition",
+        "SM64: Royal Legacy: Definitive Edition",
+        "Super Mario 64: Royal Legacy: Definitive Edition"
+      ],
+      "file": "sm64-royal-legacy-definitive-edition.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/SM64_Royal_Legacy_Definitive_Edition",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/7/75/SM64_Royal_Legacy_Definitive_Edition.png/revision/latest"
+    },
+    {
+      "title": "Mario's Vacation Course 64",
+      "aliases": [
+        "Marios Vacation Course 64",
+        "Mario's Vacation Course"
+      ],
+      "file": "mario-s-vacation-course-64.png",
+      "source_page": "https://mario64hacks.fandom.com/wiki/Mario%27s_Vacation_Course",
+      "source_image": "https://static.wikia.nocookie.net/mario64hacks/images/d/dd/MVClogo.jpg/revision/latest"
+    }
+  ]
+}
