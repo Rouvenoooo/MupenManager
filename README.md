@@ -36,7 +36,11 @@ Because of the AI-generated codebase, things can still behave unexpectedly depen
 ### 720p60 MP4 Video Export & N64 Input Display
 - **Automatic UtVideo Codec Fix (`ULY0`):** Automatically configures `ULY0` (UtVideo YUV420 BT.601 VCM) in Mupen64's config before capture to prevent `--avi` crashes.
 - **One-Click 720p60 MP4 Export & Auto-Watch Encoder:** Encodes recordings into `720p60.mp4` (`libx264`, CRF 18, Lanczos scaling) via FFmpeg, including an optional background folder watcher that automatically encodes new `.avi` captures as soon as Mupen64 finishes recording.
-- **Optional N64 Input Display Overlay:** Burn an on-screen N64 controller overlay (analog stick circle with `X/Y` values, active buttons, frame counter, and rerecord count) directly into exported videos.
+- **Optional N64 Input Display Overlay:** Burn an on-screen N64 controller overlay (analog stick circle with `X/Y`    values, active buttons, frame counter, and rerecord count) directly into exported videos.
+
+-### Video Capture Requirement
+> **Note:** To use the built-in `--avi` / 720p60 MP4 Video Capture without Mupen64 crashing, make sure to install the **64-bit UtVideo Codec Suite** (`UtVideo YUV420 BT.601 VCM` / `ULY0`) first (`utvideo-23.2.0-win.exe`):  
+> https://github.com/umezawatakeshi/utvideo/releases
 
 ### Built-in SM64 TAS Bruteforcer & Trick Presets
 - **Evolutionary Input Search & Trick Presets:** Generates Lua bruteforce scripts for Mupen64 with 1-click SM64 presets (**Sign-Dive Speed-Chain**, **BLJ Rhythm Optimizer**, **Longjump / Run-Up Optimizer**, and **Loading Screen RNG Finder `0x8038EEE0`**), or custom optimization for **Max Horizontal Speed (`hSpeed`)**, **Max Height (`yPos`)**, and **Target Coordinates (`X, Y, Z`)**.
