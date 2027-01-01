@@ -33,7 +33,7 @@ Because of the AI-generated codebase, things can still behave unexpectedly depen
 - **M64 Header Editor:** Edit author name, description, and rerecord count directly from the launcher.
 - **Automatic Sorting & 2-Minute Recording Autosave:** Separates `.m64` movies and savestates into dedicated folders, creates timestamped `.m64` snapshots in `Backups\`, and rotates periodic Lua autosaves into a dedicated `Autosaves\` folder while recording.
 
-### 720p60 MP4 Video Export & N64 Input Display
+-### 720p60 MP4 Video Export & N64 Input Display
 - **Automatic UtVideo Codec Fix (`ULY0`):** Automatically configures `ULY0` (UtVideo YUV420 BT.601 VCM) in Mupen64's config before capture to prevent `--avi` crashes.
 - **One-Click 720p60 MP4 Export & Auto-Watch Encoder:** Encodes recordings into `720p60.mp4` (`libx264`, CRF 18, Lanczos scaling) via FFmpeg, including an optional background folder watcher that automatically encodes new `.avi` captures as soon as Mupen64 finishes recording.
 - **Optional N64 Input Display Overlay:** Burn an on-screen N64 controller overlay (analog stick circle with `X/Y`    values, active buttons, frame counter, and rerecord count) directly into exported videos.
