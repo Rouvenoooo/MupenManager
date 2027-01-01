@@ -105,8 +105,20 @@ public sealed class ManagerConfig
     [JsonPropertyName("export_preset")]
     public string ExportPreset { get; set; } = "medium";
 
+    [JsonPropertyName("export_render_preset")]
+    public string ExportRenderPreset { get; set; } = "source";
+
+    [JsonPropertyName("auto_watch_encode")]
+    public bool AutoWatchEncode { get; set; }
+
     [JsonPropertyName("tutorial_completed")]
     public bool TutorialCompleted { get; set; }
+
+    [JsonPropertyName("video_capture_codec")]
+    public string VideoCaptureCodec { get; set; } = "";
+
+    [JsonPropertyName("multi_mupen_instances")]
+    public List<MultiInstanceSpec> MultiInstances { get; set; } = new();
 
     public static string ConfigDirectory(string root) => Path.Combine(root, "Config");
 

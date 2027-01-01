@@ -22,6 +22,21 @@ public static class Catalog
             "Launch writes the machine-specific paths into the selected Mupen config.ini, starts " +
             "mupen64.exe with the ROM and optionally starts STROOP next to it."),
 
+        new("instances", "INSTANCES",
+            "Launch several Mupen64 instances at once, each with its own ROM and Lua scripts, and arrange their windows.",
+            "Each saved preset stores a label, a ROM path and one or more Lua scripts (joined with ';', the " +
+            "Mupen64 1.5.0-8 start_lua separator). Script names without a path are resolved in Luas\\, the " +
+            "Mupen host folder and the manager root. Launch starts mupen64.exe with --rom ROM --lua \"a;b;c\" " +
+            "so every instance gets its own script set while sharing the same host installation.\n\n" +
+            "Per-instance Lua requires the modern single-folder host. Legacy plugin-folder hosts can start " +
+            "additional ROMs without a per-instance script because they only read lua_script_path from " +
+            "config.ini. The modern host keeps its settings in %LOCALAPPDATA%\\mupen64-rr-lua\\config.json, " +
+            "shared by all instances; the command line overrides ROM and Lua per process.\n\n" +
+            "Launch all starts every saved preset. The running list enumerates mupen64 processes and their " +
+            "main windows; Focus brings one to the front and Close sends the close request. Layout buttons " +
+            "(Grid, Side by side, Stacked, Cascade) move every running Mupen window into the primary " +
+            "screen's working area."),
+
         new("emulator", "EMULATOR",
             "Mupen64 host from the TAS repack (stable or nightly) plus STROOP as attached tool.",
             "Emulator\\Mupen64\\stable and Emulator\\Mupen64\\nightly come from the TAS repack " +
@@ -33,6 +48,17 @@ public static class Catalog
             "%LOCALAPPDATA%\\mupen64-rr-lua\\config.json. The hotkey editor on this page reads and writes " +
             "Frame Advance, Save Current Slot, Load Current Slot, Fast-Forward and Read-Only in that file " +
             "(timestamped backup in Backups\\, every other key preserved; close Mupen before saving).\n\n" +
+            "Video Capture & Codec: the dropdown lists 64-bit VfW codecs from " +
+            "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Drivers32 (vidc.*) plus Uncompressed " +
+            "(Full Frames). Selecting one sets frontend.encoder_type = 0 (VFW) in config.json and writes the " +
+            "handler FourCC into avi.cfg in the host folder (Mupen 1.5.0-8 WinVFWEncoder reads it). " +
+            "Install UtVideo Codec (x64) downloads and runs the current umezawatakeshi/utvideo *-win.exe " +
+            "installer elevated and silent, then refreshes the list. Set Capture-Safe Plugin sets " +
+            "selected_video_plugin and capture_mode = 3 in config.json (built-in TAS Video, or Rice/Jabo " +
+            "from plugin\\ if present) or selected_video_plugin in a legacy config.ini. Every video export also " +
+            "forces this state first: avi.cfg gets UtVideo ULY0, the modern config.json gets " +
+            "frontend.encoder_type = 0 (VFW, created minimally when missing) and manager.json records " +
+            "video_capture_codec = ULY0.\n\n" +
             "Legacy plugin-folder hosts: on launch the manager backs up config.ini to Backups\\ and rewrites " +
             "rom_directory, selected video/audio/input/RSP plugin paths and lua_script_path. Everything else, " +
             "including hotkeys and recent lists, stays as it is."),
@@ -66,33 +92,42 @@ public static class Catalog
             "Movie header panel: Author (0x222, 222 bytes UTF-8), Description (0x300, 256 bytes UTF-8) and " +
             "Rerecords (0x10, 4-byte little-endian; 0x14 holds VI/s, controller count, extended version and " +
             "flags in the M64 layout). Frames are read from 0x18 and the duration is frames / 30; the file " +
-            "frame count comes from the bytes after the 0x400 header. Header speichern writes the header " +
+            "frame count comes from the bytes after the 0x400 header. Save header writes the header " +
             "only, snapshots the movie to Backups\\<MovieName>\\ first and never touches frame data from 0x400.\n\n" +
             "Backups\\<MovieName>\\ keeps the latest 15 timestamped .m64 snapshots per movie (edit start, " +
             "exit, header save, replay, splicer and input-editor overwrite).\n\n" +
             "TAS Start tab (applied on every movie start):\n" +
-            "- Mit SM64 TAS-HUD starten: generated Lua reads hSpeed (0x8033B1C4), ySpeed (0x8033B1C8), " +
+            "- Start with SM64 TAS-HUD: generated Lua reads hSpeed (0x8033B1C4), ySpeed (0x8033B1C8), " +
             "X/Y/Z (0x8033B1AC/0x8033B1B0/0x8033B1B4) as floats, Facing Yaw from word 0x8033B19E " +
             "(yaw / 65536 * 360) and Action dword 0x8033B17C, draws them every VI frame and rewrites " +
-            "mario_pos.txt with the current X/Y/Z. The Bruteforcer button Aktuelle Mario-XYZ übernehmen " +
+            "mario_pos.txt with the current X/Y/Z. The Bruteforcer button Apply current Mario XYZ " +
             "fills its target fields from that file.\n" +
             "- Ghost reference: second .m64 (frame progress) and/or a recorded .xyz trajectory (same-frame " +
             "distance and frame difference). While the HUD or a ghost is active, the current run is " +
             "recorded to Luas\\<MovieName>_track.xyz.\n" +
-            "- Automatisch vorspulen bis Frame X: the starter script runs to frame X and pauses there " +
+            "- Auto fast-forward to frame X: the starter script runs to frame X and pauses there " +
             "(emu.pause(false); the flag is inverted in Mupen64 1.5.0-8).\n" +
-            "- Auto-Save beim Recorden (minutes, default 2): edit mode only. Every minutes * 60 * 30 input " +
+            "- Auto-save while recording (minutes, default 2): edit mode only. Every minutes * 60 * 30 input " +
             "frames the script saves via savestate.savefile without pausing, rotating over " +
             "Autosaves\\<MovieName>\\autosave_1.st..autosave_5.st. The Auto-Saves tab lists those files; " +
             "double-click loads one like a savestate.\n" +
             "- RAM Profiles tab: per-ROM address presets (Config\\ram_profiles.json). A profile mapped to " +
             "the ROM file wins over the globally selected profile; Vanilla SM64 US is the fallback.\n\n" +
-            "Als MP4 exportieren: starts mupen64.exe with --rom ROM --movie MOVIE --avi <capture> --close-on-movie-end " +
-            "(fast-forward capture to Videos\\.capture\\<movie>-capture.avi), waits for Mupen to exit, then converts " +
-            "with FFmpeg to Videos\\<movie>.mp4 (libx264, CRF 18, preset medium, yuv420p, AAC 192k, faststart; " +
-            "video-only retry if audio muxing fails). ffmpeg.exe is taken from Tools\\ffmpeg or PATH; if missing, " +
-            "the BtbN FFmpeg-Builds win64 GPL zip is downloaded into Tools\\ffmpeg automatically. The temporary " +
-            "capture is deleted after a successful conversion, a failed conversion leaves it in place.\n\n" +
+            "Export as MP4: first forces the UtVideo ULY0 codec (avi.cfg FourCC=ULY0, modern config.json " +
+            "frontend.encoder_type = 0, created when missing), then starts mupen64.exe with --rom ROM --movie MOVIE " +
+            "--avi <capture> --close-on-movie-end (fast-forward capture to Videos\\.capture\\<movie>-capture.avi). " +
+            "The capture is rejected before FFmpeg when it is missing or not larger than 10 KB. The MP4 preset " +
+            "selector offers Source (manager CRF/preset) and 720p60 (Standard / Discord): " +
+            "-vf \"scale=-2:720:flags=lanczos,fps=60\" -c:v libx264 -crf 18 -preset medium -pix_fmt yuv420p. " +
+            "Output is Videos\\<movie>.mp4 with AAC 192k, faststart and a video-only retry if audio muxing fails. " +
+            "ffmpeg.exe is taken from Tools\\ffmpeg or PATH; if missing, the BtbN FFmpeg-Builds win64 GPL zip is " +
+            "downloaded into Tools\\ffmpeg automatically. The temporary capture is deleted after a successful " +
+            "conversion, a failed conversion leaves it in place.\n\n" +
+            "Auto-Watch & Encode (.avi -> 720p60 MP4): optional toggle in the M64s toolbar (config " +
+            "auto_watch_encode). While enabled a background watcher monitors M64s\\, Movies\\ and " +
+            "Videos\\.capture; every finished manual .avi recording larger than 10 KB whose size is stable for " +
+            "1.8 s is converted to Videos\\<stem>_720p60.mp4 with the 720p60 preset. Files at or below " +
+            "10 KB are skipped with a status line. The watcher pauses while a one-click export runs.\n\n" +
             "Savestates that match the movie name (same stem, or stem plus separator such as " +
             "\"movie 1.st\" or \"movie - anchor.st\") are listed on the right. All linked states are " +
             "copied next to the movie for the session, so Mupen finds accompanying states; when Mupen " +
@@ -123,7 +158,7 @@ public static class Catalog
             "checked script is stored in Config\\manager.json as active_lua_scripts and passed together on " +
             "Launch as --lua \"a;b;c\" (Mupen64 1.5.0-8 start_lua splits on ';'). With no library script " +
             "checked, the Redux default SM64LuaRedux\\src\\SM64Lua.lua is used.\n\n" +
-            "Neues Lua erstellen adds a new file to Luas\\. Select a file to edit it inline (monospace, " +
+            "Create new Lua adds a new file to Luas\\. Select a file to edit it inline (monospace, " +
             "Tab inserts a tab, Ctrl+S saves); the script is written in place when Save script is pressed. " +
             "Delete script asks first and removes the file from the active selection as well.\n\n" +
             "SM64LuaRedux (SM64LuaRedux\\src\\SM64Lua.lua) is the in-game TAS overlay running inside " +
@@ -145,8 +180,8 @@ public static class Catalog
             "frameadvance, no savestate.create) and starts it with --rom ROM --lua script:\n\n" +
             "- Start savestate (.st) and target .m64. The ROM is resolved from the movie header.\n" +
             "- Objective: max |hSpeed| (float 0x8033B1C4), max yPos (float 0x8033B1B0), minimum 3D distance " +
-            "to a target position (xPos 0x8033B1AC, yPos 0x8033B1B0, zPos 0x8033B1B4) or \"Ziel-RNG-Index erreichen\".\n" +
-            "- Ziel-RNG-Index erreichen: target index 0..65113. The script compares memory.readword(0x8038EEE0) " +
+            "to a target position (xPos 0x8033B1AC, yPos 0x8033B1B0, zPos 0x8033B1B4) or \"Reach target RNG index\".\n" +
+            "- Reach target RNG index: target index 0..65113. The script compares memory.readword(0x8038EEE0) " +
             "against the RNG value for that index from the SM64LuaRedux rng_to_index table (0..65113 reachable, " +
             "422 values unreachable) and stops on the hit frame. Use a loading-screen savestate and a window " +
             "covering the loading inputs.\n" +
@@ -163,7 +198,7 @@ public static class Catalog
             "next stage starts. Auto-chaining off stops after one stage.\n" +
             "- Live status: the Lua writes Luas\\<film>_status.txt (attempts, best value, chain frames); the " +
             "page polls it once per second and shows the current RNG word with its index for the RNG objective.\n" +
-            "- Aktuelle Mario-XYZ Uebernehmen reads mario_pos.txt written by the SM64 TAS-HUD, fills Target " +
+            "- Apply current Mario XYZ reads mario_pos.txt written by the SM64 TAS-HUD, fills Target " +
             "X/Y/Z and switches the objective to distance.\n\n" +
             "Replay mode: snapshots the .m64 to Backups\\<MovieName>\\, starts mupen64.exe with --rom ROM --movie MOVIE " +
             "--lua replay.lua; the script turns Read-Only off (movie.set_readonly(false)), loads the chain " +
@@ -219,6 +254,21 @@ public static class Catalog
             "- Mupen / STROOP / WAFEL\n\n" +
             "Each topic shows its source link below the text. Drop .md or .txt files into " +
             "GameData\\<game>\\docs and they show up in this list as well."),
+
+        new("files", "FILES",
+            "Integrated file explorer for the manager root: browse folders, copy, cut, paste, duplicate, rename, delete and open files.",
+            "The list shows folders and files under the manager root; paths outside the root are rejected. " +
+            "The path box accepts a root-relative folder (for example Luas or Videos\\.capture) and double-click " +
+            "opens folders or launches files with the Windows shell.\n\n" +
+            "Copy, Cut and Paste work on the current selection; pasting into the same folder creates a copy " +
+            "named \"<name> - Copy\" with an incrementing number when that name is taken. Duplicate creates " +
+            "that copy next to the source. Nothing is overwritten: existing names get a unique suffix. " +
+            "Rename keeps the item in the same folder and refuses names that already exist.\n\n" +
+            "Delete moves the selected items to Backups\\Deleted\\<timestamp>\\ instead of removing them " +
+            "permanently. The manager root and Backups\\ itself cannot be renamed or deleted. New folder " +
+            "creates a folder in the current directory; Open in Explorer opens the current folder in " +
+            "Windows Explorer. Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+D, F2, Delete, Enter and Backspace map to the " +
+            "same actions."),
 
         new("config", "CONFIG",
             "Manager settings in Config\\manager.json, plus the one-time import from a repack folder.",

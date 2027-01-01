@@ -1,4 +1,4 @@
-﻿using System.Drawing.Drawing2D;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 namespace MupenManager.UI;
@@ -60,18 +60,18 @@ public sealed class TutorialOverlay : Control, IMessageFilter
         TabStop = false;
         BackColor = Theme.Window;
 
-        _skipButton = MakeButton("Ãœberspringen", primary: false);
+        _skipButton = MakeButton("Skip", primary: false);
         _skipButton.Name = "tutorialSkip";
         _skipButton.Click += (_, _) => Finish(skipped: true);
 
-        _prevButton = MakeButton("ZurÃ¼ck", primary: false);
+        _prevButton = MakeButton("Back", primary: false);
         _prevButton.Name = "tutorialPrev";
         _prevButton.Click += (_, _) =>
         {
             if (_index > 0) GoTo(_index - 1, enter: true);
         };
 
-        _nextButton = MakeButton("Weiter", primary: true);
+        _nextButton = MakeButton("Next", primary: true);
         _nextButton.Name = "tutorialNext";
         _nextButton.Click += (_, _) =>
         {
@@ -109,7 +109,7 @@ public sealed class TutorialOverlay : Control, IMessageFilter
         if (enter) _steps[index].Enter?.Invoke();
 
         _prevButton.Enabled = index > 0;
-        _nextButton.Text = index == _steps.Count - 1 ? "Fertig" : "Weiter";
+        _nextButton.Text = index == _steps.Count - 1 ? "Finish" : "Next";
         _nextButton.Width = TextRenderer.MeasureText(_nextButton.Text, _nextButton.Font).Width + 28;
 
         FindForm()?.PerformLayout();
@@ -277,33 +277,41 @@ public sealed class TutorialOverlay : Control, IMessageFilter
         }
         else
         {
-            var roomRight = width - edge - target.Right - gap;
-            var roomLeft = target.Left - gap - edge;
-            var roomBelow = height - edge - target.Bottom - gap;
-            var roomAbove = target.Top - gap - edge;
-            var best = Math.Max(Math.Max(roomRight, roomLeft), Math.Max(roomBelow, roomAbove));
-            if (best == roomRight)
+            // None of the four sides fits the bubble completely. Clamp each candidate into
+            // the client area and keep the one that covers the target the least.
+            var candidates = new[]
             {
-                x = target.Right + gap;
-                y = Clamp(target.Top + (target.Height - bh) / 2, edge, height - bh - edge);
-            }
-            else if (best == roomLeft)
+                new Rectangle(
+                    Clamp(target.Right + gap, edge, Math.Max(edge, width - bw - edge)),
+                    Clamp(target.Top + (target.Height - bh) / 2, edge, Math.Max(edge, height - bh - edge)),
+                    bw, bh),
+                new Rectangle(
+                    Clamp(target.Left - gap - bw, edge, Math.Max(edge, width - bw - edge)),
+                    Clamp(target.Top + (target.Height - bh) / 2, edge, Math.Max(edge, height - bh - edge)),
+                    bw, bh),
+                new Rectangle(
+                    Clamp(target.Left + (target.Width - bw) / 2, edge, Math.Max(edge, width - bw - edge)),
+                    Clamp(target.Bottom + gap, edge, Math.Max(edge, height - bh - edge)),
+                    bw, bh),
+                new Rectangle(
+                    Clamp(target.Left + (target.Width - bw) / 2, edge, Math.Max(edge, width - bw - edge)),
+                    Clamp(target.Top - gap - bh, edge, Math.Max(edge, height - bh - edge)),
+                    bw, bh),
+            };
+            var chosen = candidates[0];
+            long bestOverlap = long.MaxValue;
+            foreach (var candidate in candidates)
             {
-                x = target.Left - gap - bw;
-                y = Clamp(target.Top + (target.Height - bh) / 2, edge, height - bh - edge);
+                var overlap = Rectangle.Intersect(candidate, target);
+                var area = overlap.IsEmpty ? 0L : (long)overlap.Width * overlap.Height;
+                if (area < bestOverlap)
+                {
+                    bestOverlap = area;
+                    chosen = candidate;
+                }
             }
-            else if (best == roomBelow)
-            {
-                x = Clamp(target.Left + (target.Width - bw) / 2, edge, width - bw - edge);
-                y = target.Bottom + gap;
-            }
-            else
-            {
-                x = Clamp(target.Left + (target.Width - bw) / 2, edge, width - bw - edge);
-                y = target.Top - gap - bh;
-            }
-            x = Clamp(x, edge, width - bw - edge);
-            y = Clamp(y, edge, height - bh - edge);
+            x = chosen.X;
+            y = chosen.Y;
         }
 
         _bubbleRect = new Rectangle(x, y, bw, bh);

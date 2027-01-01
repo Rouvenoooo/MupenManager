@@ -8,6 +8,95 @@ public sealed partial class MainForm
     private StateFolderWatcher? _stateWatcher;
     private Process? _sessionProcess;
     private string _sessionMoviePath = "";
+    private MovieAutoWatcher? _autoWatcher;
+    private ComboBox? _exportPresetCombo;
+    private CheckBox? _autoWatchCheck;
+    private bool _autoWatchSync;
+
+    private void RestoreAutoWatch()
+    {
+        if (_cfg.AutoWatchEncode) ApplyAutoWatch(enabled: true, announce: false);
+    }
+
+    private void SyncAutoWatchCheck(bool value)
+    {
+        if (_autoWatchCheck is null || _autoWatchCheck.IsDisposed) return;
+        _autoWatchSync = true;
+        try { _autoWatchCheck.Checked = value; }
+        finally { _autoWatchSync = false; }
+    }
+
+    private void StopAutoWatch()
+    {
+        _autoWatcher?.Dispose();
+        _autoWatcher = null;
+    }
+
+    private void ApplyAutoWatch(bool enabled, bool announce)
+    {
+        if (enabled)
+        {
+            var codec = VideoExport.PrepareUtVideoForExport(_root, _cfg, _mupenConfigJsonPath);
+            if (!codec.Success)
+            {
+                StopAutoWatch();
+                _cfg.AutoWatchEncode = false;
+                _cfg.Save(_root);
+                SyncAutoWatchCheck(false);
+                SetStatus("Auto-Watch & Encode: " + codec.Message, Theme.Bad);
+                if (announce)
+                    MessageBox.Show(this, codec.Message, "Auto-Watch & Encode", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            StopAutoWatch();
+            var root = _root;
+            _autoWatcher = new MovieAutoWatcher(
+                root,
+                message => PostAutoWatchStatus(message),
+                (output, error) => PostAutoWatchDone(output, error));
+            _cfg.AutoWatchEncode = true;
+            _cfg.Save(_root);
+            if (announce)
+            {
+                var folders = string.Join(", ", MovieAutoWatcher.WatchDirs(root).Select(Path.GetFileName));
+                SetStatus($"Auto-Watch & Encode active ({folders}) -> *_720p60.mp4. {codec.Message}", Theme.Good);
+            }
+            return;
+        }
+        StopAutoWatch();
+        _cfg.AutoWatchEncode = false;
+        _cfg.Save(_root);
+        if (announce) SetStatus("Auto-Watch & Encode off.");
+    }
+
+    private void PostAutoWatchStatus(string message)
+    {
+        try
+        {
+            if (!IsDisposed && IsHandleCreated)
+                BeginInvoke(() => { if (!IsDisposed) SetStatus(message); });
+        }
+        catch (InvalidOperationException) { }
+    }
+
+    private void PostAutoWatchDone(string output, string? error)
+    {
+        try
+        {
+            if (!IsDisposed && IsHandleCreated)
+            {
+                BeginInvoke(() =>
+                {
+                    if (IsDisposed) return;
+                    if (error is null)
+                        SetStatus("Auto-Watch & Encode complete: " + output, Theme.Good);
+                    else if (error != "cancelled")
+                        SetStatus("Auto-Watch & Encode failed: " + error, Theme.Bad);
+                });
+            }
+        }
+        catch (InvalidOperationException) { }
+    }
 
     private void StartStateWatcher()
     {
@@ -191,6 +280,7 @@ public sealed partial class MainForm
         });
         browse.Dock = DockStyle.Right;
         browse.Width = 34;
+        browse.Height = 28;
         browse.Margin = Padding.Empty;
         var inner = new Panel { Dock = DockStyle.Fill, Height = 28, BackColor = Theme.Bg };
         box.Dock = DockStyle.Fill;
@@ -233,6 +323,22 @@ public sealed partial class MainForm
         AddColumn(list, "States", 50);
         AddColumn(list, "Size KB", 65);
         AddColumn(list, "Modified", 120);
+        void FitMovieColumns()
+        {
+            if (list.IsDisposed || list.Columns.Count != 5) return;
+            var available = Math.Max(220, list.ClientSize.Width - 4);
+            var movie = (int)(available * 0.26);
+            var rom = (int)(available * 0.23);
+            var states = Math.Max(32, (int)(available * 0.08));
+            var size = Math.Max(36, (int)(available * 0.09));
+            var modified = Math.Max(84, available - movie - rom - states - size);
+            list.Columns[0].Width = movie;
+            list.Columns[1].Width = rom;
+            list.Columns[2].Width = states;
+            list.Columns[3].Width = size;
+            list.Columns[4].Width = modified;
+        }
+        list.Resize += (_, _) => FitMovieColumns();
         left.Controls.Add(list);
 
         var right = new TableLayoutPanel
@@ -267,7 +373,7 @@ public sealed partial class MainForm
             Margin = Padding.Empty,
             Padding = new Padding(0, 2, 0, 0),
         };
-        headerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 92));
+        headerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112));
         headerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         headerGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
         headerGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
@@ -336,7 +442,7 @@ public sealed partial class MainForm
             Margin = Padding.Empty,
             Padding = new Padding(0, 2, 0, 0),
         };
-        var saveHeaderButton = Theme.Button("Header speichern", primary: true);
+        var saveHeaderButton = Theme.Button("Save header", primary: true);
         saveHeaderButton.Name = "movieHeaderSave";
         var headerStatus = Theme.Label("No movie selected", Theme.Muted, size: 8.5f);
         headerStatus.AutoSize = false;
@@ -442,7 +548,7 @@ public sealed partial class MainForm
             startForm.Controls.Add(control, 1, row);
         }
 
-        var hudCheck = Theme.Check("Mit SM64 TAS-HUD starten", _cfg.TasHudEnabled);
+        var hudCheck = Theme.Check("Start with SM64 TAS-HUD", _cfg.TasHudEnabled);
         hudCheck.Name = "tasHudEnabled";
         hudCheck.CheckedChanged += (_, _) =>
         {
@@ -462,7 +568,7 @@ public sealed partial class MainForm
         AddStartRow("or XYZ trajectory", MoviePathRow(ghostTrackBox, "Choose recorded XYZ trajectory", "XYZ track (*.xyz;*.txt)|*.xyz;*.txt|All files (*.*)|*.*", moviesDir));
 
         var ffFlow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Theme.Bg, Margin = Padding.Empty };
-        var ffCheck = Theme.Check("Automatisch vorspulen bis Frame X", _cfg.TasFastForwardEnabled);
+        var ffCheck = Theme.Check("Auto fast-forward to frame X", _cfg.TasFastForwardEnabled);
         ffCheck.Name = "tasFastForwardEnabled";
         var ffFrame = new NumericUpDown
         {
@@ -493,7 +599,7 @@ public sealed partial class MainForm
         AddStartRow("Fast-forward", ffFlow);
 
         var autoFlow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Theme.Bg, Margin = Padding.Empty };
-        var autoSaveCheck = Theme.Check("Auto-Save beim Recorden", _cfg.TasAutoSaveEnabled);
+        var autoSaveCheck = Theme.Check("Auto-save while recording", _cfg.TasAutoSaveEnabled);
         autoSaveCheck.Name = "tasAutoSaveEnabled";
         var autoMinutes = new NumericUpDown
         {
@@ -982,7 +1088,7 @@ public sealed partial class MainForm
         };
         readOnly.Margin = new Padding(4, 6, 12, 0);
         toolbar.Controls.Add(readOnly);
-        var exportButton = Theme.Button("Als MP4 exportieren", primary: true, onClick: (_, _) =>
+        var exportButton = Theme.Button("Export as MP4", primary: true, onClick: (_, _) =>
         {
             if (list.SelectedItems.Count == 0 || list.SelectedItems[0].Tag is not string selectedMovie)
             {
@@ -993,6 +1099,57 @@ public sealed partial class MainForm
         });
         exportButton.Name = "movieExportMp4";
         toolbar.Controls.Add(exportButton);
+
+        var presetLabel = Theme.Label("MP4 preset", Theme.Muted, size: 8.5f);
+        presetLabel.Margin = new Padding(4, 8, 4, 0);
+        toolbar.Controls.Add(presetLabel);
+        var presetCombo = new ComboBox
+        {
+            Name = "exportPresetCombo",
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Theme.PanelAlt,
+            ForeColor = Theme.Text,
+            Font = new Font("Segoe UI", 8.5f),
+            Width = 220,
+            Margin = new Padding(0, 3, 10, 0),
+        };
+        foreach (var preset in VideoExport.RenderPresets) presetCombo.Items.Add(preset.Label);
+        var selectedPreset = VideoExport.NormalizeRenderPreset(_cfg.ExportRenderPreset);
+        for (var i = 0; i < VideoExport.RenderPresets.Count; i++)
+        {
+            if (VideoExport.RenderPresets[i].Id == selectedPreset)
+            {
+                presetCombo.SelectedIndex = i;
+                break;
+            }
+        }
+        if (presetCombo.SelectedIndex < 0 && presetCombo.Items.Count > 0) presetCombo.SelectedIndex = 0;
+        presetCombo.SelectedIndexChanged += (_, _) =>
+        {
+            var index = presetCombo.SelectedIndex;
+            if (index < 0 || index >= VideoExport.RenderPresets.Count) return;
+            var preset = VideoExport.RenderPresets[index];
+            _cfg.ExportRenderPreset = preset.Id;
+            _cfg.Save(_root);
+            SetStatus("MP4 export preset: " + preset.Label + (preset.VideoFilter is { Length: > 0 } filter
+                ? " (" + filter + ")"
+                : ""));
+        };
+        _exportPresetCombo = presetCombo;
+        toolbar.Controls.Add(presetCombo);
+
+        var autoWatch = Theme.Check("Auto-Watch & Encode (.avi -> 720p60 MP4)", _cfg.AutoWatchEncode);
+        autoWatch.Name = "autoWatchEncode";
+        autoWatch.Margin = new Padding(2, 6, 10, 0);
+        autoWatch.CheckedChanged += (_, _) =>
+        {
+            if (_autoWatchSync) return;
+            ApplyAutoWatch(autoWatch.Checked, announce: true);
+        };
+        _autoWatchCheck = autoWatch;
+        toolbar.Controls.Add(autoWatch);
+
         toolbar.Controls.Add(Theme.Button("Refresh", onClick: (_, _) =>
         {
             profiles = RamProfileStore.Load(_root);

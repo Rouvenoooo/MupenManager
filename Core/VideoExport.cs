@@ -4,6 +4,11 @@ namespace MupenManager.Core;
 
 public sealed record ExportResult(string Mp4Path, string CapturePath, long Mp4Bytes, string FfmpegPath, bool AudioDropped);
 
+/// <summary>Named render preset for the MP4 export. Null CRF/x264/preset fields fall back to manager settings.</summary>
+public sealed record ExportRenderPreset(string Id, string Label, string? VideoFilter, int? Crf, string? X264Preset);
+
+public sealed record CodecPrepResult(bool Success, string Message);
+
 /// <summary>
 /// One-click MP4 export: Mupen64 records the .m64 to an AVI through --avi and
 /// FFmpeg converts the result to H.264/AAC MP4 (libx264, CRF 18 by default).
@@ -14,6 +19,18 @@ public static class VideoExport
     // Contains bin\ffmpeg.exe and bin\ffprobe.exe (GPL build, win64).
     public const string FfmpegDownloadUrl =
         "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip";
+
+    // UtVideo YUV420 BT.601 VCM (FourCC 0x30594C55 stored as ASCII "ULY0" in avi.cfg).
+    public const string UtVideoFourCc = "ULY0";
+    // Captures at or below 10 KB are not valid recordings and must not reach FFmpeg.
+    public const int MinCaptureBytes = 10 * 1024;
+    public const string DefaultRenderPreset = "source";
+
+    public static readonly IReadOnlyList<ExportRenderPreset> RenderPresets = new[]
+    {
+        new ExportRenderPreset("source", "Source (config CRF / preset)", null, null, null),
+        new ExportRenderPreset("720p60", "720p60 (Standard / Discord)", "scale=-2:720:flags=lanczos,fps=60", 18, "medium"),
+    };
 
     private static readonly string[] AllowedPresets =
     {
@@ -33,6 +50,81 @@ public static class VideoExport
     {
         var lower = (preset ?? "").Trim().ToLowerInvariant();
         return AllowedPresets.Contains(lower) ? lower : "medium";
+    }
+
+    public static string NormalizeRenderPreset(string? id)
+    {
+        var lower = (id ?? "").Trim().ToLowerInvariant();
+        return RenderPresets.Any(p => p.Id == lower) ? lower : DefaultRenderPreset;
+    }
+
+    public static ExportRenderPreset ResolveRenderPreset(string? id)
+    {
+        var normalized = NormalizeRenderPreset(id);
+        return RenderPresets.First(p => p.Id == normalized);
+    }
+
+    /// <summary>Throws when the capture is missing or not larger than 10 KB; returns its size in bytes.</summary>
+    public static long ValidateCaptureSize(string capturePath)
+    {
+        if (!File.Exists(capturePath)) throw new FileNotFoundException("Capture file not found.", capturePath);
+        var length = new FileInfo(capturePath).Length;
+        if (length <= MinCaptureBytes)
+            throw new InvalidOperationException(
+                $"Capture file is too small ({length} bytes; must be larger than {MinCaptureBytes} bytes / 10 KB). The recording probably failed.");
+        return length;
+    }
+
+    /// <summary>
+    /// Forces the UtVideo codec before a capture: avi.cfg gets FourCC ULY0 in the active
+    /// host folder and, on modern hosts, config.json gets frontend.encoder_type = 0 (VFW).
+    /// config.json is created with only the frontend encoder field when missing. Legacy
+    /// config.ini has no codec key; its codec comes from avi.cfg as well.
+    /// </summary>
+    public static CodecPrepResult PrepareUtVideoForExport(string root, ManagerConfig cfg, string? configJsonPath = null)
+    {
+        var nightly = cfg.UseNightly;
+        var mupenDir = FolderLayout.MupenDir(root, nightly);
+        if (!Directory.Exists(mupenDir))
+            return new CodecPrepResult(false, "Export codec: Mupen folder missing: " + mupenDir);
+
+        var notes = new List<string>();
+        if (!MupenAviConfig.TryWrite(root, mupenDir, UtVideoFourCc, cfg.BackupBeforeWrite, out var backup, out var aviError))
+            return new CodecPrepResult(false, "Export codec: avi.cfg write failed: " + aviError);
+        notes.Add("avi.cfg FourCC=ULY0 in " + mupenDir);
+        if (backup.Length > 0) notes.Add("backups in Backups\\");
+
+        var modern = ProcessLauncher.IsModernHost(root, nightly);
+        if (modern)
+        {
+            var jsonPath = configJsonPath ?? MupenFrontendConfig.DefaultPath;
+            if (!MupenFrontendConfig.TryUpdate(
+                    root,
+                    jsonPath,
+                    encoderType: VideoCapture.EncoderVfw,
+                    captureMode: null,
+                    setVideoPlugin: false,
+                    videoPluginPath: "",
+                    out _,
+                    out var jsonError,
+                    createIfMissing: true))
+                return new CodecPrepResult(false, "Export codec: config.json update failed: " + jsonError);
+            notes.Add("frontend.encoder_type=0 in " + jsonPath);
+        }
+        else
+        {
+            var iniPath = FolderLayout.MupenIni(root, nightly);
+            notes.Add(File.Exists(iniPath)
+                ? "legacy config.ini has no codec key; codec comes from avi.cfg"
+                : "legacy host: codec comes from avi.cfg");
+        }
+
+        if (!cfg.VideoCaptureCodec.Equals(UtVideoFourCc, StringComparison.OrdinalIgnoreCase))
+        {
+            cfg.VideoCaptureCodec = UtVideoFourCc;
+            cfg.Save(root);
+        }
+        return new CodecPrepResult(true, "Export codec ready: " + string.Join("; ", notes));
     }
 
     /// <summary>Directory Mupen captures into; kept inside Videos so source and output stay together.</summary>
@@ -124,17 +216,32 @@ public static class VideoExport
     }
 
     /// <summary>FFmpeg arguments for the final MP4 (H.264 + AAC, faststart for Discord/YouTube).</summary>
-    public static string[] BuildFfmpegArguments(string input, string output, int crf, string? preset, bool withAudio)
+    public static string[] BuildFfmpegArguments(string input, string output, int crf, string? preset, bool withAudio) =>
+        BuildFfmpegArguments(input, output, crf, preset, withAudio, DefaultRenderPreset);
+
+    public static string[] BuildFfmpegArguments(string input, string output, int crf, string? preset, bool withAudio, string? renderPreset)
     {
+        var render = ResolveRenderPreset(renderPreset);
+        var useCrf = NormalizeCrf(render.Crf ?? crf);
+        var x264Preset = NormalizePreset(render.X264Preset ?? preset);
         var args = new List<string>
         {
             "-y", "-hide_banner", "-loglevel", "warning",
             "-i", input,
-            "-c:v", "libx264",
-            "-preset", NormalizePreset(preset),
-            "-crf", NormalizeCrf(crf).ToString(System.Globalization.CultureInfo.InvariantCulture),
-            "-pix_fmt", "yuv420p",
         };
+        if (!string.IsNullOrEmpty(render.VideoFilter))
+        {
+            args.Add("-vf");
+            args.Add(render.VideoFilter!);
+        }
+        args.Add("-c:v");
+        args.Add("libx264");
+        args.Add("-preset");
+        args.Add(x264Preset);
+        args.Add("-crf");
+        args.Add(useCrf.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        args.Add("-pix_fmt");
+        args.Add("yuv420p");
         if (withAudio)
         {
             args.Add("-c:a");
@@ -155,7 +262,8 @@ public static class VideoExport
     /// <summary>
     /// Converts capturePath to mp4Path. Encodes into a temporary .exporting.mp4 first so a
     /// failed conversion never destroys an existing MP4. If the AAC mux fails, retries once
-    /// with -an (video-only) and reports AudioDropped.
+    /// with -an (video-only) and reports AudioDropped. Captures at or below 10 KB are
+    /// rejected before FFmpeg starts.
     /// </summary>
     public static async Task<ExportResult> ConvertAsync(
         string ffmpegPath,
@@ -163,11 +271,12 @@ public static class VideoExport
         string mp4Path,
         int crf,
         string? preset,
+        string? renderPreset = null,
         Action<string>? log = null,
         CancellationToken ct = default)
     {
+        ValidateCaptureSize(capturePath);
         if (!File.Exists(ffmpegPath)) throw new FileNotFoundException("ffmpeg.exe not found.", ffmpegPath);
-        if (!File.Exists(capturePath)) throw new FileNotFoundException("Capture file not found.", capturePath);
 
         var outDir = Path.GetDirectoryName(Path.GetFullPath(mp4Path)) ?? throw new InvalidOperationException("Export path has no folder.");
         Directory.CreateDirectory(outDir);
@@ -176,13 +285,13 @@ public static class VideoExport
 
         try
         {
-            var first = await RunFfmpegAsync(ffmpegPath, BuildFfmpegArguments(capturePath, working, crf, preset, withAudio: true), log, ct).ConfigureAwait(false);
+            var first = await RunFfmpegAsync(ffmpegPath, BuildFfmpegArguments(capturePath, working, crf, preset, withAudio: true, renderPreset), log, ct).ConfigureAwait(false);
             var audioDropped = false;
             if (first.ExitCode != 0)
             {
                 log?.Invoke("AAC pass failed, retrying without audio.");
                 if (File.Exists(working)) File.Delete(working);
-                var second = await RunFfmpegAsync(ffmpegPath, BuildFfmpegArguments(capturePath, working, crf, preset, withAudio: false), log, ct).ConfigureAwait(false);
+                var second = await RunFfmpegAsync(ffmpegPath, BuildFfmpegArguments(capturePath, working, crf, preset, withAudio: false, renderPreset), log, ct).ConfigureAwait(false);
                 if (second.ExitCode != 0)
                     throw new InvalidOperationException("FFmpeg failed (exit " + second.ExitCode + "): " + second.Tail);
                 audioDropped = true;
@@ -231,7 +340,17 @@ public static class VideoExport
         if (!process.Start()) throw new InvalidOperationException("FFmpeg did not start.");
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
-        await process.WaitForExitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            await process.WaitForExitAsync(ct).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
+            catch (InvalidOperationException) { }
+            catch (System.ComponentModel.Win32Exception) { }
+            throw;
+        }
         return (process.ExitCode, string.Join(" | ", tail));
     }
 

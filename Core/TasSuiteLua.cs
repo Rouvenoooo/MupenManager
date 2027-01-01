@@ -230,7 +230,7 @@ emu.atinput(function()
         local slot = (autosave_counter % #AUTOSAVE_FILES) + 1
         autosave_counter = autosave_counter + 1
         savestate.savefile(AUTOSAVE_FILES[slot])
-        print(string.format("[Auto-Save] Slot %d gespeichert bei Frame %d", slot, frame_counter))
+        print(string.format("[Auto-Save] Slot %d saved at frame %d", slot, frame_counter))
     end
 
     frame_counter = frame_counter + 1

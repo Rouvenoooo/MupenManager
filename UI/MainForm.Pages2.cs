@@ -781,7 +781,7 @@ public sealed partial class MainForm
         };
         saveButton.Click += (_, _) => SaveCurrent();
 
-        toolbar.Controls.Add(Theme.Button("Neues Lua erstellen", primary: true, onClick: (_, _) =>
+        toolbar.Controls.Add(Theme.Button("Create new Lua", primary: true, onClick: (_, _) =>
         {
             try
             {

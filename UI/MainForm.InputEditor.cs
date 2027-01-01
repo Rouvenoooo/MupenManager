@@ -21,7 +21,7 @@ public sealed partial class MainForm
         };
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 62));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
         var top = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg, Margin = new Padding(0, 0, 0, 8) };
         var pathBox = new TextBox
@@ -124,7 +124,8 @@ public sealed partial class MainForm
             {
                 HeaderText = MovieInputEditor.ButtonNames[i],
                 Name = "button" + i,
-                Width = 58,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
+                MinimumWidth = 40,
                 SortMode = DataGridViewColumnSortMode.NotSortable,
                 ValueType = typeof(bool),
             });
@@ -139,10 +140,22 @@ public sealed partial class MainForm
             "0x18 = frame count and 0x0C = frame count * 2 (VI frames).",
             Theme.Muted, size: 8.5f);
         hint.Name = "inputEditorHint";
-        hint.Dock = DockStyle.Fill;
-        hint.AutoSize = false;
+        hint.AutoSize = true;
+        hint.MaximumSize = new Size(860, 0);
+        hint.Anchor = AnchorStyles.Left | AnchorStyles.Right;
         hint.TextAlign = ContentAlignment.MiddleLeft;
         hint.Padding = new Padding(0, 4, 0, 2);
+        hint.Margin = new Padding(0, 4, 0, 0);
+        layout.Resize += (_, _) =>
+        {
+            if (hint.IsDisposed) return;
+            var width = Math.Max(240, layout.ClientSize.Width - 4);
+            if (hint.MaximumSize.Width != width)
+            {
+                hint.MaximumSize = new Size(width, 0);
+                layout.PerformLayout();
+            }
+        };
 
         layout.Controls.Add(top, 0, 0);
         layout.Controls.Add(grid, 0, 1);

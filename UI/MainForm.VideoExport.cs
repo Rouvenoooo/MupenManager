@@ -8,7 +8,8 @@ public sealed partial class MainForm
 
     /// <summary>
     /// One-click export: Mupen64 plays the movie with --avi (fast-forward, closes at movie
-    /// end), then FFmpeg converts the capture to Videos\&lt;movie&gt;.mp4 (libx264, CRF 18).
+    /// end), then FFmpeg converts the capture to Videos\&lt;movie&gt;.mp4 using the selected
+    /// render preset. The host codec is forced to UtVideo ULY0 before Mupen starts.
     /// </summary>
     private async void ExportMovieToMp4(string moviePath)
     {
@@ -38,8 +39,16 @@ public sealed partial class MainForm
             SetStatus("No matching ROM found for " + Path.GetFileName(moviePath) + ".", Theme.Bad);
             return;
         }
+        var codec = VideoExport.PrepareUtVideoForExport(_root, _cfg, _mupenConfigJsonPath);
+        if (!codec.Success)
+        {
+            SetStatus(codec.Message, Theme.Bad);
+            MessageBox.Show(this, codec.Message, "MP4 export codec setup", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
 
         _exportBusy = true;
+        _autoWatcher?.Pause();
         var stem = Path.GetFileNameWithoutExtension(moviePath);
         try
         {
@@ -70,7 +79,7 @@ public sealed partial class MainForm
             Directory.CreateDirectory(Path.GetDirectoryName(capturePath)!);
             Directory.CreateDirectory(Path.GetDirectoryName(mp4Path)!);
 
-            SetStatus($"MP4 export: recording {stem} in Mupen64 (AVI capture, fast-forward) ...");
+            SetStatus($"MP4 export: recording {stem} in Mupen64 (AVI capture, fast-forward, ULY0) ...");
             using (var process = MovieLauncher.LaunchCapture(_root, _cfg, moviePath, rom, capturePath))
             {
                 await process.WaitForExitAsync();
@@ -79,17 +88,20 @@ public sealed partial class MainForm
             if (capture is null)
                 throw new InvalidOperationException(
                     "Mupen64 did not write a capture file. Check that TAS Video capture works in Mupen and see Emulator\\Mupen64\\stable\\logs\\mupen-*.log.");
+            VideoExport.ValidateCaptureSize(capture);
             if (IsDisposed) return;
 
-            var crf = VideoExport.NormalizeCrf(_cfg.ExportCrf);
-            var preset = VideoExport.NormalizePreset(_cfg.ExportPreset);
-            SetStatus($"MP4 export: converting {Path.GetFileName(capture)} with FFmpeg (libx264, crf {crf}, preset {preset}) ...");
+            var render = VideoExport.ResolveRenderPreset(_cfg.ExportRenderPreset);
+            var crf = VideoExport.NormalizeCrf(render.Crf ?? _cfg.ExportCrf);
+            var preset = VideoExport.NormalizePreset(render.X264Preset ?? _cfg.ExportPreset);
+            SetStatus($"MP4 export: converting {Path.GetFileName(capture)} with FFmpeg ({render.Label}, crf {crf}, preset {preset}) ...");
             var result = await VideoExport.ConvertAsync(
                 ffmpeg,
                 capture,
                 mp4Path,
                 crf,
                 preset,
+                render.Id,
                 line =>
                 {
                     try
@@ -104,7 +116,7 @@ public sealed partial class MainForm
             {
                 var sizeMb = result.Mp4Bytes / 1048576.0;
                 SetStatus(
-                    $"MP4 export complete: {result.Mp4Path} ({sizeMb:0.00} MB, crf {crf}, preset {preset}" +
+                    $"MP4 export complete: {result.Mp4Path} ({sizeMb:0.00} MB, {render.Label}, crf {crf}, preset {preset}" +
                     (result.AudioDropped ? ", no audio" : "") + ")",
                     Theme.Good);
             }
@@ -120,6 +132,7 @@ public sealed partial class MainForm
         finally
         {
             _exportBusy = false;
+            _autoWatcher?.Resume();
         }
     }
 }

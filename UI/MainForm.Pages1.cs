@@ -213,13 +213,14 @@ public sealed partial class MainForm
 
         var options = new FlowLayoutPanel
         {
-            Dock = DockStyle.Top,
+            Dock = DockStyle.Fill,
             FlowDirection = FlowDirection.TopDown,
             WrapContents = false,
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
             BackColor = Theme.Bg,
             Padding = new Padding(0, 6, 0, 4),
+            Margin = Padding.Empty,
         };
         var useNightly = Theme.Check("Use nightly host (Emulator\\Mupen64\\nightly)", _cfg.UseNightly);
         useNightly.CheckedChanged += (_, _) =>
@@ -242,8 +243,8 @@ public sealed partial class MainForm
         var hotkeyPath = MupenHotkeys.DefaultConfigPath;
         var hotkeyHost = new Panel
         {
-            Dock = DockStyle.Top,
-            Height = 250,
+            Name = "hotkeyHost",
+            Dock = DockStyle.Fill,
             BackColor = Theme.Bg,
             AutoScroll = true,
             Padding = new Padding(0, 6, 0, 8),
@@ -365,7 +366,7 @@ public sealed partial class MainForm
         var hotkeyButtons = new FlowLayoutPanel
         {
             AutoSize = true,
-            WrapContents = false,
+            WrapContents = true,
             BackColor = Theme.Bg,
             Margin = Padding.Empty,
         };
@@ -380,10 +381,35 @@ public sealed partial class MainForm
 
         hotkeyHost.Controls.Add(hotkeyGrid);
 
+        var videoCapturePanel = BuildVideoCapturePanel();
+
         var info = Theme.TextBox(BuildEmulatorReport(), multiline: true, readOnly: true);
+        info.Name = "emulatorReport";
         info.Dock = DockStyle.Fill;
         info.ScrollBars = ScrollBars.Both;
         info.WordWrap = false;
+        info.Margin = Padding.Empty;
+
+        videoCapturePanel.Dock = DockStyle.Fill;
+        videoCapturePanel.Margin = Padding.Empty;
+
+        var emulatorLayout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 4,
+            BackColor = Theme.Bg,
+            Margin = Padding.Empty,
+        };
+        emulatorLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        emulatorLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        emulatorLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        emulatorLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 55));
+        emulatorLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 45));
+        emulatorLayout.Controls.Add(options, 0, 0);
+        emulatorLayout.Controls.Add(videoCapturePanel, 0, 1);
+        emulatorLayout.Controls.Add(hotkeyHost, 0, 2);
+        emulatorLayout.Controls.Add(info, 0, 3);
 
         toolbar.Controls.Add(Theme.Button("Apply config now", onClick: (_, _) =>
         {
@@ -423,9 +449,7 @@ public sealed partial class MainForm
             else SetStatus("Mupen config.json not found: " + hotkeyPath, Theme.Bad);
         }));
 
-        body.Controls.Add(info);
-        body.Controls.Add(hotkeyHost);
-        body.Controls.Add(options);
+        body.Controls.Add(emulatorLayout);
         return page;
     }
 

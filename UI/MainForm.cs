@@ -11,6 +11,7 @@ public sealed partial class MainForm : Form
 
     private IntPtr _logoIconHandle;
     private readonly string _root;
+    private readonly string? _mupenConfigJsonPath;
     private readonly ManagerConfig _cfg;
     private readonly GameLibrary _library;
     private readonly ToolTip _toolTip = new();
@@ -31,6 +32,8 @@ public sealed partial class MainForm : Form
 
     private TableLayoutPanel? _topLayout;
     private FlowLayoutPanel? _topRight;
+    private TableLayoutPanel? _titleLayout;
+    private PictureBox? _titleLogoBox;
     private FlowLayoutPanel? _railFlow;
     private TableLayoutPanel? _contentGrid;
     private TableLayoutPanel? _headerPanel;
@@ -40,9 +43,10 @@ public sealed partial class MainForm : Form
     private bool _coverBusy;
     private bool _coverPending;
 
-    public MainForm(string root)
+    public MainForm(string root, string? mupenConfigJsonPath = null)
     {
         _root = root;
+        _mupenConfigJsonPath = mupenConfigJsonPath;
         FolderLayout.Ensure(root);
         _cfg = ManagerConfig.Load(root);
         _library = new GameLibrary(root);
@@ -79,6 +83,7 @@ public sealed partial class MainForm : Form
         ApplyThemeToForm();
         RefreshActiveLabel();
         StartStateWatcher();
+        RestoreAutoWatch();
         SelectCategory("library");
         Shown += (_, _) =>
         {
@@ -89,6 +94,7 @@ public sealed partial class MainForm : Form
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         _stateWatcher?.Dispose();
+        StopAutoWatch();
         _bruteTimer?.Stop();
         _bruteTimer?.Dispose();
         if (_logoIconHandle != IntPtr.Zero)
@@ -96,20 +102,50 @@ public sealed partial class MainForm : Form
             DestroyIcon(_logoIconHandle);
             _logoIconHandle = IntPtr.Zero;
         }
+        if (_titleLogoBox?.Image is not null)
+        {
+            _titleLogoBox.Image.Dispose();
+            _titleLogoBox.Image = null;
+        }
         base.OnFormClosed(e);
     }
 
     private void BuildShell()
     {
+        _titleLabel.Name = "titleLabel";
         _titleLabel.Text = "MupenManager";
         _titleLabel.Dock = DockStyle.Fill;
         _titleLabel.TextAlign = ContentAlignment.MiddleLeft;
-        _titleLabel.Image = AppIcons.ManagerLogo(28);
-        _titleLabel.ImageAlign = ContentAlignment.MiddleLeft;
-        _titleLabel.Padding = new Padding(36, 0, 0, 0);
+        _titleLabel.AutoSize = false;
+        _titleLabel.AutoEllipsis = true;
         _titleLabel.Font = new Font("Segoe UI", 13f, FontStyle.Bold);
         _titleLabel.BackColor = Color.Transparent;
         _titleLabel.Margin = Padding.Empty;
+
+        _titleLogoBox = new PictureBox
+        {
+            Name = "titleLogo",
+            Image = AppIcons.ManagerLogo(28),
+            Size = new Size(28, 28),
+            SizeMode = PictureBoxSizeMode.Zoom,
+            BackColor = Color.Transparent,
+            Margin = new Padding(0, 0, 10, 0),
+            Anchor = AnchorStyles.Left,
+        };
+        _titleLayout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 1,
+            BackColor = Color.Transparent,
+            Margin = Padding.Empty,
+            Padding = Padding.Empty,
+        };
+        _titleLayout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        _titleLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        _titleLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        _titleLayout.Controls.Add(_titleLogoBox, 0, 0);
+        _titleLayout.Controls.Add(_titleLabel, 1, 0);
 
         _activeLabel.AutoSize = true;
         _activeLabel.Font = new Font("Segoe UI", 9f);
@@ -139,7 +175,7 @@ public sealed partial class MainForm : Form
         tutorialButton.Name = "tutorialButton";
         tutorialButton.Width = 34;
         tutorialButton.Margin = new Padding(0, 8, 8, 0);
-        _toolTip.SetToolTip(tutorialButton, "Tutorial erneut starten");
+        _toolTip.SetToolTip(tutorialButton, "Restart tutorial");
         var themeButton = Theme.Button("Theme", onClick: (_, _) => OpenThemePicker());
         themeButton.Margin = new Padding(0, 8, 8, 0);
         var launch = Theme.Button("Launch", primary: true, onClick: (_, _) => LaunchActive());
@@ -148,17 +184,18 @@ public sealed partial class MainForm : Form
         _topRight.Controls.Add(tutorialButton);
         _topRight.Controls.Add(themeButton);
         _topRight.Controls.Add(launch);
-        _topLayout.Controls.Add(_titleLabel, 0, 0);
+        _topLayout.Controls.Add(_titleLayout, 0, 0);
         _topLayout.Controls.Add(_topRight, 1, 0);
         _topBar.Controls.Add(_topLayout);
 
         _railFlow = new FlowLayoutPanel
         {
+            Name = "railFlow",
             Dock = DockStyle.Fill,
             FlowDirection = FlowDirection.TopDown,
             WrapContents = false,
-            AutoScroll = true,
-            Padding = new Padding(10, 14, 10, 10),
+            AutoScroll = false,
+            Padding = new Padding(10, 6, 10, 6),
             Margin = Padding.Empty,
         };
         foreach (var entry in Catalog.Entries)
@@ -171,7 +208,9 @@ public sealed partial class MainForm : Form
             _railButtons[id] = button;
             _railFlow.Controls.Add(button);
         }
+        _railFlow.Resize += (_, _) => UpdateRailLayout();
         _rail.Controls.Add(_railFlow);
+        UpdateRailLayout();
 
         _headerTitle.Dock = DockStyle.Fill;
         _headerTitle.Font = new Font("Segoe UI", 14f, FontStyle.Bold);
@@ -252,6 +291,23 @@ public sealed partial class MainForm : Form
         Controls.Add(layout);
     }
 
+    /// <summary>Fits all rail buttons into the available height so no scrollbar can cover the rail.</summary>
+    private void UpdateRailLayout()
+    {
+        if (_railFlow is null || _railFlow.IsDisposed) return;
+        var buttons = _railFlow.Controls.Cast<Control>().ToList();
+        if (buttons.Count == 0) return;
+        const int margin = 2;
+        var available = _railFlow.ClientSize.Height - _railFlow.Padding.Vertical;
+        var perButton = (available - margin * 2 * buttons.Count) / buttons.Count;
+        var height = Math.Clamp(perButton, 20, 44);
+        foreach (var button in buttons)
+        {
+            button.Margin = new Padding(0, margin, 0, margin);
+            button.Size = new Size(44, height);
+        }
+    }
+
     private void ApplyThemeToForm()
     {
         BackColor = Theme.Window;
@@ -264,6 +320,7 @@ public sealed partial class MainForm : Form
         _pageHost.BackColor = Theme.Bg;
         if (_topLayout is not null) _topLayout.BackColor = Theme.Rail;
         if (_topRight is not null) _topRight.BackColor = Theme.Rail;
+        if (_titleLayout is not null) _titleLayout.BackColor = Color.Transparent;
         if (_railFlow is not null) _railFlow.BackColor = Theme.Rail;
         if (_contentGrid is not null) _contentGrid.BackColor = Theme.Window;
         if (_headerPanel is not null) _headerPanel.BackColor = Theme.Window;
@@ -295,6 +352,7 @@ public sealed partial class MainForm : Form
     private static string GlyphFor(string id) => id switch
     {
         "library" => "\uE8F1",
+        "instances" => "\uE772",
         "emulator" => "\uE756",
         "movies" => "\uE714",
         "savestates" => "\uE74E",
@@ -306,6 +364,7 @@ public sealed partial class MainForm : Form
         "input-editor" => "\uE70F",
         "tools" => "\uE896",
         "docs" => "\uE8A5",
+        "files" => "\uE8B7",
         "config" => "\uE713",
         _ => "\uE8F1",
     };
@@ -339,6 +398,7 @@ public sealed partial class MainForm : Form
     private Control BuildPage(string id) => id switch
     {
         "library" => BuildLibraryPage(),
+        "instances" => BuildInstancesPage(),
         "emulator" => BuildEmulatorPage(),
         "download" => BuildDownloadPage(),
         "movies" => BuildMoviesPage(),
@@ -351,6 +411,7 @@ public sealed partial class MainForm : Form
         "input-editor" => BuildInputEditorPage(),
         "tools" => BuildToolsPage(),
         "docs" => BuildDocsPage(),
+        "files" => BuildExplorerPage(),
         "config" => BuildConfigPage(),
         _ => BuildLibraryPage(),
     };

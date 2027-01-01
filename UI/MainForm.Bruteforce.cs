@@ -164,7 +164,7 @@ public sealed partial class MainForm
             var frames = Math.Max(1, cfg.ToFrame - cfg.FromFrame + 1);
             AppendBruteLog($"Bruteforce: {BruteforceGenerator.ObjectiveId(cfg.Objective)}, window {cfg.FromFrame}..{cfg.ToFrame} ({frames} frames), {cfg.AttemptsPerStep} attempts/step, Anti-Bonk={(cfg.AntiBonk ? "on" : "off")}, Auto-Chain={(cfg.AutoChain ? "on" : "off")}");
             if (cfg.Objective == BruteforceObjective.RngIndex)
-                AppendBruteLog($"Ziel-RNG-Index: {cfg.TargetRngIndex} = RNG 0x{Sm64Rng.ValueOf(cfg.TargetRngIndex):X4} at memory.readword(0x{cfg.RngAddress:X8})");
+                AppendBruteLog($"Target RNG index: {cfg.TargetRngIndex} = RNG 0x{Sm64Rng.ValueOf(cfg.TargetRngIndex):X4} at memory.readword(0x{cfg.RngAddress:X8})");
 
             var process = MovieLauncher.LaunchWithScript(_root, _cfg, rom, _bruteScriptPath);
             _bruteProcess = process;
@@ -263,6 +263,7 @@ public sealed partial class MainForm
             var row = form.RowCount++;
             form.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             var l = Theme.Label(label, Theme.Muted);
+            l.MaximumSize = new Size(168, 0);
             l.Margin = new Padding(0, 7, 6, 4);
             l.Anchor = AnchorStyles.Left;
             control.Margin = new Padding(0, 3, 0, 3);
@@ -341,7 +342,7 @@ public sealed partial class MainForm
             "Max horizontal speed (hSpeed)",
             "Max Y height (yPos)",
             "Min 3D distance to target (x, y, z)",
-            "Ziel-RNG-Index erreichen",
+            "Reach target RNG index",
         });
         objective.Name = "bruteObjective";
         objective.SelectedIndex = Math.Clamp(_bruteObjectiveIndex, 0, 3);
@@ -378,6 +379,7 @@ public sealed partial class MainForm
         targetRngIndex.Width = 88;
         var targetRngValueLabel = Theme.Label("", Theme.Muted, size: 8.5f);
         targetRngValueLabel.Name = "bruteTargetRngValue";
+        targetRngValueLabel.MaximumSize = new Size(185, 0);
         targetRngValueLabel.Margin = new Padding(6, 7, 0, 0);
         var targetRngPanel = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Theme.Bg, Margin = Padding.Empty };
         targetRngPanel.Controls.Add(targetRngIndex);
@@ -425,7 +427,7 @@ public sealed partial class MainForm
         var stickNote = Theme.Label("Analog stick is always allowed (-127..127).", Theme.Muted, size: 8.5f);
         stickNote.Margin = new Padding(0, 2, 0, 2);
 
-        var takePosButton = Theme.Button("Aktuelle Mario-XYZ übernehmen", onClick: (_, _) =>
+        var takePosButton = Theme.Button("Apply current Mario XYZ", onClick: (_, _) =>
         {
             if (!MarioPosFile.TryRead(FolderLayout.MarioPosPath(_root), out var pos, out var readError))
             {
@@ -451,14 +453,23 @@ public sealed partial class MainForm
                 Theme.Good);
         });
         takePosButton.Name = "bruteTakeMarioPos";
-        var takePosPanel = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Theme.Bg, Margin = Padding.Empty };
+        var takePosPanel = new FlowLayoutPanel
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            BackColor = Theme.Bg,
+            Margin = Padding.Empty,
+        };
         takePosPanel.Controls.Add(takePosButton);
         var takePosNote = Theme.Label("reads mario_pos.txt from the SM64 TAS-HUD", Theme.Muted, size: 8.5f);
-        takePosNote.Margin = new Padding(2, 8, 0, 0);
+        takePosNote.MaximumSize = new Size(280, 0);
+        takePosNote.Margin = new Padding(2, 4, 0, 0);
         takePosPanel.Controls.Add(takePosNote);
 
         AddRow("Objective", objective);
-        AddRow("Ziel-RNG-Index (0..65113)", targetRngPanel);
+        AddRow("Target RNG index (0..65113)", targetRngPanel);
         AddRow("Target X / Y / Z (distance)", targetPanel);
         AddRow("Live Mario position", takePosPanel);
         AddRow("From frame (FROM_FRAME)", fromFrame);
@@ -472,7 +483,7 @@ public sealed partial class MainForm
         var hint = Theme.Label(
             "Workflow: choose start savestate + target .m64, set window FROM_FRAME..TO_FRAME, start. Mupen loads " +
             "the generated Lua via --lua; frames up to FROM_FRAME run neutral, only FROM_FRAME..TO_FRAME is " +
-            "mutated and measured. \"Ziel-RNG-Index erreichen\" matches memory.readword(0x8038EEE0) against the " +
+            "mutated and measured. \"Reach target RNG index\" matches memory.readword(0x8038EEE0) against the " +
             "value for the target index (SM64LuaRedux table) and stops on the hit frame; use a loading-screen " +
             "savestate and a window covering the loading inputs. Status/attempts/record show on the right. Replay " +
             "opens the .m64 in edit mode (backup in Backups\\) and injects the chain from the start savestate.",
@@ -504,6 +515,7 @@ public sealed partial class MainForm
             lbl.AutoSize = false;
             lbl.Dock = DockStyle.Fill;
             lbl.TextAlign = ContentAlignment.MiddleLeft;
+            lbl.AutoEllipsis = true;
             lbl.Margin = Padding.Empty;
             return lbl;
         }

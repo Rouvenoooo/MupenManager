@@ -5,7 +5,7 @@ namespace MupenManager.Core;
 /// <summary>Lua script library stored in Luas\. All files are plain .lua scripts.</summary>
 public static class LuaLibrary
 {
-    public const string DefaultNewName = "neues_lua";
+    public const string DefaultNewName = "new_lua";
 
     public static string ScriptsDir(string root) => FolderLayout.LuasDir(root);
 

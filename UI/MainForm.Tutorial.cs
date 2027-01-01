@@ -27,7 +27,7 @@ public sealed partial class MainForm
         _tutorialOverlay = null;
         _cfg.TutorialCompleted = true;
         _cfg.Save(_root);
-        SetStatus(skipped ? "Tutorial übersprungen." : "Tutorial abgeschlossen.", Theme.Good);
+        SetStatus(skipped ? "Tutorial skipped." : "Tutorial completed.", Theme.Good);
 
         void Cleanup()
         {
@@ -47,35 +47,87 @@ public sealed partial class MainForm
         return new List<TutorialStep>
         {
             new(
-                "Navigation / Seitenleiste",
-                "Links erreichst du alle Bereiche: Library, Emulator, M64s, Savestates, Bruteforcer, Splicer und Input-Editor – dazu Downloads, Lua-Skripte, Tools, Docs und Config. Ein Klick wechselt die Seite; der aktive Bereich ist farbig markiert.",
+                "Navigation / Sidebar",
+                "The sidebar on the left reaches every section: Library, Instances, Emulator, Download, M64s, Savestates, " +
+                "Bruteforcer, Splicer, Input-Editor, Scripts, Bruteforce, Patches, Tools, Docs, Files and Config. One click " +
+                "switches the page and the active entry is highlighted. The header shows the page summary; the ? button " +
+                "in the top bar restarts this tour at any time.",
                 null,
                 () => new Control?[] { _rail }),
             new(
                 "Emulator Download",
-                "Hier lädst du Mupen64 mit einem Klick herunter: Stable oder Nightly in der Liste wählen, dann „Download latest“. Mit „Use for launch“ legst du fest, welcher Host der Launch-Button oben rechts startet, „Start Mupen“ startet den Host direkt und „Open folder“ öffnet den Installationsordner.",
+                "Download the Mupen64 host here: pick Stable or Nightly in the list, then \"Download latest\". " +
+                "\"Use for launch\" sets the host that the top-right Launch button starts, \"Start Mupen\" starts " +
+                "mupen64.exe directly and \"Open folder\" opens the installation folder.",
                 () => SelectCategory("download"),
                 () => new Control?[] { InPage("downloadButtons") }),
             new(
                 "Library & Launch",
-                "„Scan ROM folder“ sucht N64-ROMs im eingestellten Ordner, „Add ROM“ fügt eine einzelne Datei hinzu und „Download covers“ holt fehlende Cover automatisch. Ein Doppelklick auf eine Spielkarte oder „Launch“ startet das Spiel in Mupen64.",
+                "\"Scan ROM folder\" finds N64 ROMs in the configured folder, \"Add ROM\" adds a single file and " +
+                "\"Download covers\" fetches missing cover art. Double-click a game card or press \"Launch\" to start " +
+                "the active game in Mupen64 with the checked Lua scripts.",
                 () => SelectCategory("library"),
                 () => new Control?[] { InPage("pageToolbar") }),
             new(
-                "M64s, Header & Savestates",
-                "Die Movie-Liste erkennt das passende ROM automatisch aus dem .m64-Header. „Read-Only“ schützt das Movie beim Öffnen; Auto-Fast-Forward bis Frame X und der 2-Minuten-Autosave (5 Slots) liegen im Tab „TAS Start“. Rechts bearbeitest du Header, verknüpfte Savestates und Auto-Saves; „Als MP4 exportieren“ rendert ein Video.",
+                "Emulator & Video Capture",
+                "This page shows the active host, applies config.ini for legacy hosts, edits the five Mupen hotkeys " +
+                "and manages the VfW codec. \"Video Capture Codec\" stores the handler FourCC in avi.cfg and VFW mode " +
+                "in config.json; \"Install UtVideo Codec (x64)\" installs UtVideo and \"Set Capture-Safe Plugin\" selects " +
+                "the built-in TAS Video or a compatible external video plugin. MP4 exports always force UtVideo ULY0 " +
+                "before recording.",
+                () => SelectCategory("emulator"),
+                () => new Control?[] { InPage("videoCapturePanel") }),
+            new(
+                "M64s, Export & Auto-Watch",
+                "The movie list matches the right ROM automatically from the .m64 header. \"Read-Only\" protects the " +
+                "movie when opening; auto fast-forward to frame X and the 2-minute autosave (5 slots) live in the " +
+                "\"TAS Start\" tab. \"Export as MP4\" records through Mupen's AVI capture and converts with FFmpeg: pick " +
+                "\"Source\" or \"720p60 (Standard / Discord)\" in the preset list, captures of 10 KB or less are rejected. " +
+                "\"Auto-Watch & Encode (.avi -> 720p60 MP4)\" converts every manual .avi recording in M64s\\, Movies\\ " +
+                "and Videos\\.capture to Videos\\<name>_720p60.mp4 as soon as Mupen finishes writing it.",
                 () => SelectCategory("movies"),
                 () => new Control?[] { InPage("pageToolbar") }),
             new(
+                "Savestates",
+                "Every .st and .savestate in Savestates\\ is listed with the movie it belongs to by name. Double-click " +
+                "copies the state temporarily next to the movie and starts Mupen64 with --rom ROM --st STATE; when " +
+                "Mupen exits the state is moved back into Savestates\\.",
+                () => SelectCategory("savestates"),
+                () => new Control?[] { InPage("pageToolbar") }),
+            new(
                 "Bruteforcer",
-                "Start-Savestate und Ziel-Movie wählen, dann das Frame-Fenster FROM_FRAME bis TO_FRAME setzen: davor läuft der State unverändert, nur diese Frames werden mutiert. Anti-Bonk filtert Stürze heraus, Auto-Chaining hängt bessere Segmente an; „Inject record into .m64 (Replay mode)“ spielt die Kette ins Movie ein. Objective und Ziel-RNG-Index stehen links.",
+                "Pick start savestate and target movie, then set the frame window FROM_FRAME to TO_FRAME: before it " +
+                "the state runs unchanged, only these frames are mutated. Anti-Bonk filters crashes, auto-chaining " +
+                "appends better segments; \"Inject record into .m64 (Replay mode)\" feeds the chain into the movie. " +
+                "Objective and target RNG index are on the left.",
                 () => SelectCategory("bruteforcer"),
                 () => new Control?[] { InPage("pageToolbar") }),
             new(
-                "Splicer & Input-Editor",
-                "Im Splicer baust du ein neues Movie aus dem Prefix von Movie A (bis InsertAt) und einem Frame-Bereich von Movie B (From..To) – so fügst du bessere Parts ein, ohne den Rest anzufassen. Der Input-Editor darunter zeigt jeden Frame als Zeile mit Buttons und Stick X/Y; Frames lassen sich einfügen, löschen und als neues .m64 speichern.",
+                "Splicer",
+                "Build a new movie from the prefix of Movie A (frames 0..InsertAt-1) and the inclusive frame range " +
+                "From..To of Movie B. The result is written next to Movie A as <name>_spliced.m64 with frames and VI " +
+                "counts updated in the header. Existing movies are snapshotted to Backups\\ before writing; " +
+                "\"Open in Mupen (Read-Only off)\" launches the result in edit mode.",
                 () => SelectCategory("splicer"),
-                () => new Control?[] { _railButtons.GetValueOrDefault("splicer"), _railButtons.GetValueOrDefault("input-editor") }),
+                () => new Control?[] { InPage("pageToolbar") }),
+            new(
+                "Input-Editor",
+                "Load a .m64 to edit every input frame as a row: Frame #, Stick X/Y and the 14 button checkboxes. " +
+                "Double-click or press Space/F2 to edit a cell. Insert neutral frames before the selected row or " +
+                "delete selected rows; \"Save as new .m64\" writes a new file with header 0x18 = frame count and " +
+                "0x0C = frame count * 2, snapshotting an existing output to Backups\\ first.",
+                () => SelectCategory("input-editor"),
+                () => new Control?[] { InPage("pageToolbar") }),
+            new(
+                "Scripts, Tools, Files & Config",
+                "The remaining sidebar tabs: Scripts manages Luas\\*.lua with checkbox selection, inline editor and " +
+                "Create new Lua; Patches applies BPS patches to a copy of a ROM; Bruteforce lists STROOP modules; Tools " +
+                "downloads helper tools; Docs holds the built-in reference; Files browses the manager root (copy, cut, " +
+                "paste, duplicate, rename, delete to Backups\\Deleted, shortcuts); Instances launches several Mupen64 " +
+                "windows with per-instance ROM/Lua and arranges them; Config saves manager settings and imports a " +
+                "repack folder.",
+                () => SelectCategory("files"),
+                () => new Control?[] { InPage("pageToolbar") }),
         };
     }
 }

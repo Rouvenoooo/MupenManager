@@ -44,10 +44,14 @@ internal static class Program
             return RunImport(importArg!, rootArg);
         }
 
-        ApplicationConfiguration.Initialize();
         var rootDir = ResolveRoot(rootArg);
         FolderLayout.Ensure(rootDir);
-        ManagerConfig.Load(rootDir);
+        var startupCfg = ManagerConfig.Load(rootDir);
+        ApplicationConfiguration.Initialize();
+        var lightTheme = string.Equals(startupCfg.ThemeId, "light", StringComparison.OrdinalIgnoreCase);
+#pragma warning disable WFO5001
+        Application.SetColorMode(lightTheme ? SystemColorMode.Classic : SystemColorMode.Dark);
+#pragma warning restore WFO5001
         Application.Run(new MainForm(rootDir));
         return 0;
     }

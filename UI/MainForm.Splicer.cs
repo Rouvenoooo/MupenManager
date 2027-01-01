@@ -45,12 +45,18 @@ public sealed partial class MainForm
         {
             var row = form.RowCount++;
             form.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            control.Margin = new Padding(0, 3, 0, 3);
+            control.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            if (label.Length == 0)
+            {
+                form.Controls.Add(control, 0, row);
+                form.SetColumnSpan(control, 2);
+                return;
+            }
             var l = Theme.Label(label, Theme.Muted);
             l.MaximumSize = new Size(232, 0);
             l.Margin = new Padding(0, 7, 6, 4);
             l.Anchor = AnchorStyles.Left;
-            control.Margin = new Padding(0, 3, 0, 3);
-            control.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             form.Controls.Add(l, 0, row);
             form.Controls.Add(control, 1, row);
         }
@@ -137,6 +143,7 @@ public sealed partial class MainForm
             });
             browse.Dock = DockStyle.Right;
             browse.Width = 34;
+            browse.Height = 28;
             browse.Margin = Padding.Empty;
             var inner = new Panel { Dock = DockStyle.Fill, Height = 28, BackColor = Theme.Bg };
             inner.Controls.Add(box);
