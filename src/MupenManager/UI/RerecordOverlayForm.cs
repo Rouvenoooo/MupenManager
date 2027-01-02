@@ -79,6 +79,7 @@ public sealed class RerecordOverlayForm : Form
             ForeColor = Theme.Text,
             BackColor = Theme.PanelAlt,
             AutoEllipsis = true,
+            UseMnemonic = false,
             Margin = new Padding(0, 0, 0, 4),
             Text = session.TargetFrame > 0
                 ? $"Fast-Forward bis Frame {session.TargetFrame} – Rerecord startet automatisch."
