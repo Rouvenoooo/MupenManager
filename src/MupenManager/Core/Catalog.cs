@@ -89,6 +89,14 @@ public static class Catalog
             "- Read-Only unchecked (edit mode): a timestamped snapshot goes to Backups\\<MovieName>\\ and a " +
             "generated Luas\\_movie_edit.lua calls movie.play and movie.set_readonly(false), started with " +
             "--rom ROM --lua script. When Mupen exits, the movie is snapshotted again.\n\n" +
+            "Live rerecord in Read-Only mode: a floating always-on-top panel offers \"Ab hier rerecorden " +
+            "(Backup + Savestate)\" or global F9. The generated Lua script copies the current movie to " +
+            "Backups\\<MovieName>_before_rerecord_f<Frame>_<Timestamp>.m64, saves " +
+            "Savestates\\<MovieName>_rerecord_f<Frame>.st, switches the movie to recording with " +
+            "movie.set_readonly(false) and Continue Movie Recording, resets speed to normal and pauses; " +
+            "all frames up to the trigger frame stay intact. The panel confirms the exact frame and hides " +
+            "the button. The Input-Editor right-click item \"Ab diesem Frame weiter-rerecorden\" starts " +
+            "Read-Only playback, fast-forwards to that row's frame and runs the same transition automatically.\n\n" +
             "Movie header panel: Author (0x222, 222 bytes UTF-8), Description (0x300, 256 bytes UTF-8) and " +
             "Rerecords (0x10, 4-byte little-endian; 0x14 holds VI/s, controller count, extended version and " +
             "flags in the M64 layout). Frames are read from 0x18 and the duration is frames / 30; the file " +
@@ -256,7 +264,12 @@ public static class Catalog
             "selected rows. Save as new .m64 writes the header from the source movie with 0x18 = frame count and " +
             "0x0C = frame count * 2 (VI frames), both 4-byte little-endian. The source movie is never modified; " +
             "an existing output file is backed up under Backups\\<MovieName>\\ before it is replaced, and at most " +
-            "15 snapshots are kept per movie."),
+            "15 snapshots are kept per movie.\n\n" +
+            "Right-click a frame row and choose \"Ab diesem Frame weiter-rerecorden\" to start the saved movie " +
+            "in Read-Only mode, fast-forward exactly to that row's frame (displayed Frame # + 1) and continue " +
+            "recording there. The original movie is backed up to Backups\\ and the frame is saved to " +
+            "Savestates\\ before recording resumes; earlier frames are kept. Unsaved edits block the action " +
+            "until the movie is saved as a new .m64."),
 
         new("tools", "TOOLS",
             "Direct downloads plus website links: Mupen64 site, BPS patcher, STROOP refactor, WAFEL, camera scripts, brute-force scripts and GUI.",

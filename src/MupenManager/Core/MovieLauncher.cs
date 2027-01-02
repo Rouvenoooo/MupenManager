@@ -334,14 +334,23 @@ public static class MovieLauncher
             MarioPosPath: FolderLayout.MarioPosPath(root));
     }
 
-    public static Process LaunchMovie(string root, ManagerConfig cfg, string moviePath, string romPath, bool readOnly)
+    public static Process LaunchMovie(
+        string root,
+        ManagerConfig cfg,
+        string moviePath,
+        string romPath,
+        bool readOnly,
+        LiveRerecordSession? rerecord = null)
     {
         if (!File.Exists(moviePath)) throw new FileNotFoundException("Movie not found.", moviePath);
         if (!File.Exists(romPath)) throw new FileNotFoundException("ROM not found.", romPath);
+        moviePath = Path.GetFullPath(moviePath);
+        romPath = Path.GetFullPath(romPath);
 
         var options = BuildRunOptions(root, cfg, moviePath, romPath, readOnly);
+        if (rerecord is not null) options = options with { Rerecord = rerecord.ToLuaOptions() };
         var needsScript = !readOnly || options.HudEnabled || options.GhostEnabled ||
-                          options.FastForwardEnabled || options.AutoSaveEnabled;
+                          options.FastForwardEnabled || options.AutoSaveEnabled || (options.Rerecord is not null);
         string arguments;
         if (!needsScript)
         {

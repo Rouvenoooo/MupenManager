@@ -14,7 +14,8 @@ public sealed record TasRunOptions(
     bool AutoSaveEnabled,
     int AutoSaveMinutes,
     string AutoSaveDir,
-    string MarioPosPath);
+    string MarioPosPath,
+    LiveRerecordLuaOptions? Rerecord = null);
 
 /// <summary>
 /// Generates the composed Mupen64 1.5.0-8 Lua starter script: movie playback, SM64 HUD
@@ -36,6 +37,14 @@ public static class TasSuiteLua
 -- RNG: memory.readword(0x8038EEE0); index via SM64LuaRedux rng_to_index (0..65113, -1 = unreachable).
 local MOVIE_FILE = {{MovieLauncher.LuaQuote(moviePath)}}
 local READ_ONLY = {{Bool(readOnly)}}
+
+local RERECORD_ENABLED = {{Bool(o.Rerecord is not null)}}
+local RERECORD_TRIGGER_FILE = {{MovieLauncher.LuaQuote(o.Rerecord?.TriggerFile ?? "")}}
+local RERECORD_STATUS_FILE = {{MovieLauncher.LuaQuote(o.Rerecord?.StatusFile ?? "")}}
+local RERECORD_BACKUP_DIR = {{MovieLauncher.LuaQuote(o.Rerecord?.BackupDir ?? "")}}
+local RERECORD_SAVESTATE_DIR = {{MovieLauncher.LuaQuote(o.Rerecord?.SavestateDir ?? "")}}
+local RERECORD_MOVIE_KEY = {{MovieLauncher.LuaQuote(o.Rerecord?.MovieKey ?? "")}}
+local RERECORD_TARGET_INDEX = {{(o.Rerecord is { TargetFrame: > 0 } rr ? rr.TargetFrame - 1 : -1)}}
 
 local HUD_ENABLED = {{Bool(o.HudEnabled)}}
 local MARIO_POS_FILE = {{MovieLauncher.LuaQuote(o.MarioPosPath)}}
@@ -74,8 +83,12 @@ movie.set_readonly(READ_ONLY)
 
     private const string Body = """
 local frame_counter = 0
+local last_frame_number = 1
 local ff_done = false
 local autosave_counter = 0
+local rerecord_in_progress = false
+local rerecord_done = false
+local rerecord_auto_attempted = false
 local track_file = nil
 local ghost_list = {}
 local ghost_by_frame = {}
@@ -94,6 +107,121 @@ local hud_rng_index = -1
 local function read_x() return memory.readfloat(ADDR_X) end
 local function read_y() return memory.readfloat(ADDR_Y) end
 local function read_z() return memory.readfloat(ADDR_Z) end
+
+local function rerecord_file_exists(path)
+    if path == "" then return false end
+    local f = io.open(path, "rb")
+    if f then
+        f:close()
+        return true
+    end
+    return false
+end
+
+local function rerecord_join(dir, name)
+    local last = dir:sub(-1)
+    if last == "\\" or last == "/" then return dir .. name end
+    return dir .. "\\" .. name
+end
+
+local function rerecord_write_status(lines)
+    if RERECORD_STATUS_FILE == "" then return end
+    local tmp = RERECORD_STATUS_FILE .. ".tmp"
+    local f = io.open(tmp, "w")
+    if not f then return end
+    for i = 1, #lines do
+        f:write(lines[i], "\n")
+    end
+    f:close()
+    os.remove(RERECORD_STATUS_FILE)
+    os.rename(tmp, RERECORD_STATUS_FILE)
+end
+
+local function rerecord_set_speed(mode_name)
+    -- CoreSpeedMode: Normal = 0, FastForward = 1. Fall back to fps_modifier if needed.
+    local mode_value = (mode_name == "FastForward") and 1 or 0
+    local ok = false
+    if emu.set_speed_mode then
+        ok = pcall(emu.set_speed_mode, mode_value)
+    end
+    if not ok and mode_name == "Normal" and emu.setspeed then
+        pcall(emu.setspeed, 100)
+    end
+end
+
+local function rerecord_copy_movie(frame)
+    local stamp = os.date("%Y%m%d-%H%M%S")
+    local name = string.format("%s_before_rerecord_f%d_%s.m64", RERECORD_MOVIE_KEY, frame, stamp)
+    local dst = rerecord_join(RERECORD_BACKUP_DIR, name)
+    local src_file = io.open(MOVIE_FILE, "rb")
+    if not src_file then return nil, "Movie nicht lesbar: " .. MOVIE_FILE end
+    local dst_file = io.open(dst, "wb")
+    if not dst_file then
+        src_file:close()
+        return nil, "Backup nicht schreibbar: " .. dst
+    end
+    while true do
+        local chunk = src_file:read(1048576)
+        if not chunk then break end
+        local ok, err = dst_file:write(chunk)
+        if not ok then
+            src_file:close()
+            dst_file:close()
+            os.remove(dst)
+            return nil, "Backup-Schreiben fehlgeschlagen: " .. tostring(err)
+        end
+    end
+    src_file:close()
+    local ok, err = dst_file:close()
+    if not ok then
+        os.remove(dst)
+        return nil, "Backup-Abschluss fehlgeschlagen: " .. tostring(err)
+    end
+    return dst, nil
+end
+
+local function rerecord_perform(frame)
+    if rerecord_done or rerecord_in_progress then return end
+    rerecord_in_progress = true
+    -- Mupen64 1.5.0-8 inverted flag: false pauses, true resumes.
+    emu.pause(false)
+    rerecord_set_speed("Normal")
+    local backup, backup_err = rerecord_copy_movie(frame)
+    if not backup then
+        rerecord_in_progress = false
+        rerecord_write_status({ "ERR", "STAGE=BACKUP", "FRAME=" .. tostring(frame), "MESSAGE=" .. tostring(backup_err) })
+        return
+    end
+    local state_path = rerecord_join(RERECORD_SAVESTATE_DIR, string.format("%s_rerecord_f%d.st", RERECORD_MOVIE_KEY, frame))
+    local function after_save(result)
+        if result ~= 0 then
+            rerecord_in_progress = false
+            rerecord_write_status({ "ERR", "STAGE=SAVESTATE", "FRAME=" .. tostring(frame), "MESSAGE=Savestate fehlgeschlagen (" .. tostring(result) .. ")", "BACKUP=" .. backup })
+            return
+        end
+        local ok, err = pcall(function()
+            movie.set_readonly(false)
+            action.invoke("Mupen64 > Movie > Continue Movie Recording ---", false, true)
+        end)
+        if not ok then
+            rerecord_in_progress = false
+            rerecord_write_status({ "ERR", "STAGE=CONTINUE", "FRAME=" .. tostring(frame), "MESSAGE=" .. tostring(err), "BACKUP=" .. backup, "STATE=" .. state_path })
+            return
+        end
+        rerecord_done = true
+        rerecord_in_progress = false
+        rerecord_write_status({ "OK", "FRAME=" .. tostring(frame), "BACKUP=" .. backup, "STATE=" .. state_path })
+    end
+    local queued, queue_err = pcall(savestate.do_file, state_path, "save", after_save)
+    if not queued then
+        rerecord_in_progress = false
+        rerecord_write_status({ "ERR", "STAGE=SAVESTATE", "FRAME=" .. tostring(frame), "MESSAGE=" .. tostring(queue_err), "BACKUP=" .. backup })
+    end
+end
+
+if RERECORD_ENABLED and RERECORD_TARGET_INDEX >= 0 then
+    rerecord_set_speed("FastForward")
+end
 
 local function load_ghost_track()
     if not GHOST_TRACK_ENABLED then return end
@@ -189,7 +317,24 @@ if GHOST_ENABLED and not HUD_ENABLED then
 end
 
 emu.atinput(function()
-    if FF_ENABLED and not ff_done and frame_counter >= FF_FRAME then
+    last_frame_number = frame_counter + 1
+    if RERECORD_ENABLED and not rerecord_done and not rerecord_in_progress then
+        local fire = false
+        if RERECORD_TARGET_INDEX >= 0 and not rerecord_auto_attempted and frame_counter >= RERECORD_TARGET_INDEX then
+            rerecord_auto_attempted = true
+            fire = true
+        elseif rerecord_file_exists(RERECORD_TRIGGER_FILE) then
+            os.remove(RERECORD_TRIGGER_FILE)
+            fire = true
+        end
+        if fire then
+            rerecord_perform(last_frame_number)
+            frame_counter = frame_counter + 1
+            return
+        end
+    end
+
+    if FF_ENABLED and not ff_done and RERECORD_TARGET_INDEX < 0 and frame_counter >= FF_FRAME then
         ff_done = true
         print(string.format("[Fast-Forward] Paused at frame %d (target %d)", frame_counter, FF_FRAME))
         if track_file then track_file:flush() end
@@ -235,6 +380,17 @@ emu.atinput(function()
 
     frame_counter = frame_counter + 1
 end)
+
+if RERECORD_ENABLED then
+    emu.atinterval(function()
+        if rerecord_done or rerecord_in_progress then return end
+        if not (emu.getpause and emu.getpause()) then return end
+        if rerecord_file_exists(RERECORD_TRIGGER_FILE) then
+            os.remove(RERECORD_TRIGGER_FILE)
+            rerecord_perform(math.max(1, last_frame_number))
+        end
+    end)
+end
 
 if HUD_ENABLED or GHOST_ENABLED then
     emu.atvi(function()

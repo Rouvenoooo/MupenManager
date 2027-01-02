@@ -372,6 +372,61 @@ public sealed partial class MainForm
             }
         }
 
+        var rerecordMenu = new ContextMenuStrip
+        {
+            BackColor = Theme.PanelAlt,
+            ForeColor = Theme.Text,
+            Font = new Font("Segoe UI", 9f),
+        };
+        var rerecordItem = new ToolStripMenuItem("Ab diesem Frame weiter-rerecorden")
+        {
+            ForeColor = Theme.Text,
+            BackColor = Theme.PanelAlt,
+        };
+        rerecordMenu.Items.Add(rerecordItem);
+        rerecordMenu.Opening += (_, e) =>
+        {
+            var row = grid.CurrentCell?.RowIndex ?? -1;
+            if (row < 0 || row >= frames.Count || sourcePath.Length == 0)
+            {
+                e.Cancel = true;
+                return;
+            }
+            rerecordItem.Enabled = true;
+            rerecordItem.Text = $"Ab diesem Frame weiter-rerecorden (Frame {row + 1})";
+        };
+        rerecordItem.Click += (_, _) =>
+        {
+            grid.EndEdit();
+            if (sourcePath.Length == 0) return;
+            var row = grid.CurrentCell?.RowIndex ?? -1;
+            if (row < 0 || row >= frames.Count)
+            {
+                SetStatus("Input-Editor: select a frame row first.", Theme.Bad);
+                return;
+            }
+            if (dirty)
+            {
+                SetStatus("Input-Editor: save the edited movie before rerecording from a frame.", Theme.Bad);
+                MessageBox.Show(
+                    this,
+                    "Save the edited movie as a new .m64 first; rerecording starts from the saved file on disk.",
+                    "Input-Editor",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+            TryLaunchRerecordAtFrame(sourcePath, row + 1);
+        };
+        grid.ContextMenuStrip = rerecordMenu;
+        grid.CellMouseDown += (_, e) =>
+        {
+            if (e.Button != MouseButtons.Right || e.RowIndex < 0 || e.RowIndex >= frames.Count) return;
+            grid.CurrentCell = grid.Rows[e.RowIndex].Cells[Math.Max(0, e.ColumnIndex)];
+            grid.ClearSelection();
+            grid.Rows[e.RowIndex].Selected = true;
+        };
+
         grid.CellValueNeeded += (_, e) =>
         {
             if (e.RowIndex < 0 || e.RowIndex >= frames.Count) return;

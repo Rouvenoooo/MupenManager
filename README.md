@@ -6,7 +6,7 @@ Built with C# / .NET 10 WinForms (x64), no third-party packages.
 
 ![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D6)
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4)
-![Version](https://img.shields.io/badge/version-0.8.2-brightgreen)
+![Version](https://img.shields.io/badge/version-0.8.3-brightgreen)
 ![Status](https://img.shields.io/badge/status-active-success)
 
 ---
@@ -45,7 +45,8 @@ Built with C# / .NET 10 WinForms (x64), no third-party packages.
 - **Double-Click Launching & Auto-Fast-Forward** — launch any `.m64` or savestate directly, toggle Read-Only mode, or automatically fast-forward to a target frame on startup.
 - **M64 Header Editor** — edit author, description and rerecord count directly from the launcher.
 - **Savestate Linking & Sorting** — matches savestates to movies by name, copies linked states next to the movie for the session, and sweeps them back afterwards.
-- **Autosaves & Backups** — rotates up to five timestamped Lua autosaves into `Autosaves\<MovieName>\` while recording, and snapshots `.m64` files to `Backups\<MovieName>\` on edits, header saves, replays, splices and overwrites.
+- **Autosaves & Backups** - rotates up to five timestamped Lua autosaves into `Autosaves\<MovieName>\` while recording, and snapshots `.m64` files to `Backups\<MovieName>\` on edits, header saves, replays, splices and overwrites.
+- **Live Rerecord Overlay** - while a movie plays in Read-Only mode, a floating always-on-top panel offers `Ab hier rerecorden (Backup + Savestate)` or global `F9`. The script backs up the movie to `Backups\<Movie>_before_rerecord_f<Frame>_<Timestamp>.m64`, saves `Savestates\<Movie>_rerecord_f<Frame>.st`, switches to recording from that frame onward with all earlier frames preserved, resets speed to normal and pauses. The panel confirms the exact frame and hides the button.
 
 ### 720p60 MP4 Video Export & Input Display
 
@@ -77,7 +78,7 @@ Built with C# / .NET 10 WinForms (x64), no third-party packages.
 ### Splicer, Input Editor, TAS HUD & Trajectory Diff
 
 - **M64 Part-Replacer / Splicer** — extract a frame range from a donor `.m64` and insert it into your movie at a chosen frame, recalculating header frame counts (`0x18`), VI counts (`0x0C`) and file size. Includes a **2D Run Diff (X/Z)** canvas comparing two `.xyz` trajectories.
-- **Frame-by-Frame Input Editor** — table-based `.m64` editor for stick coordinates and all 14 buttons, with insert/delete frames and `Save as new .m64` (the source movie is never modified).
+- **Frame-by-Frame Input Editor** - table-based `.m64` editor for stick coordinates and all 14 buttons, with insert/delete frames and `Save as new .m64` (the source movie is never modified). Right-click a frame row and choose `Ab diesem Frame weiter-rerecorden` to fast-forward to exactly that frame and run the same backup, savestate and continue-recording transition without deleting earlier frames.
 - **Live SM64 RAM HUD, Ghost & 2D Trajectory** — displays `hSpeed`, `ySpeed`, `X/Y/Z`, facing yaw, action ID and RNG with per-ROM RAM profiles (vanilla SM64 US by default), records `.xyz` ghost tracks, compares against a ghost, and plots 2D `X/Z` trajectories.
 
 ### Look & Feel

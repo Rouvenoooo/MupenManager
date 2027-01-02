@@ -42,6 +42,8 @@ public sealed partial class MainForm : Form
     private string _selectedGameId = "";
     private bool _coverBusy;
     private bool _coverPending;
+    private RerecordOverlayForm? _rerecordOverlay;
+    private LiveRerecordSession? _rerecordSession;
 
     public MainForm(string root, string? mupenConfigJsonPath = null)
     {
@@ -93,6 +95,7 @@ public sealed partial class MainForm : Form
 
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
+        CloseRerecordOverlay();
         _stateWatcher?.Dispose();
         StopAutoWatch();
         _bruteTimer?.Stop();

@@ -143,9 +143,45 @@ public sealed partial class MainForm
         if (process.HasExited) EndLinkedSession(process);
     }
 
+    private void CloseRerecordOverlay()
+    {
+        var overlay = _rerecordOverlay;
+        _rerecordOverlay = null;
+        if (overlay is not null)
+        {
+            try
+            {
+                if (!overlay.IsDisposed) overlay.Close();
+            }
+            catch (InvalidOperationException) { }
+            overlay.Dispose();
+        }
+        var session = _rerecordSession;
+        _rerecordSession = null;
+        session?.Dispose();
+    }
+
+    private void AttachRerecordOverlay(LiveRerecordSession session, Process process)
+    {
+        CloseRerecordOverlay();
+        _rerecordSession = session;
+        var overlay = new RerecordOverlayForm(session, process);
+        _rerecordOverlay = overlay;
+        overlay.FormClosed += (_, _) =>
+        {
+            if (!ReferenceEquals(_rerecordOverlay, overlay)) return;
+            _rerecordOverlay = null;
+            var owned = _rerecordSession;
+            _rerecordSession = null;
+            owned?.Dispose();
+        };
+        overlay.Show();
+    }
+
     private void EndLinkedSession(Process process)
     {
         if (!ReferenceEquals(_sessionProcess, process)) return;
+        CloseRerecordOverlay();
         var moviePath = _sessionMoviePath;
         _sessionProcess = null;
         _sessionMoviePath = "";
@@ -188,17 +224,25 @@ public sealed partial class MainForm
             return;
         }
 
+        LiveRerecordSession? rerecord = null;
         try
         {
             if (_stateWatcher is not null) _stateWatcher.Enabled = false;
             var copied = MovieStateStore.CopyStatesForSession(_root, moviePath);
             var readOnly = _cfg.MovieReadOnly;
-            var p = MovieLauncher.LaunchMovie(_root, _cfg, moviePath, rom, readOnly);
+            if (readOnly) rerecord = LiveRerecordSession.Create(_root, moviePath);
+            var p = MovieLauncher.LaunchMovie(_root, _cfg, moviePath, rom, readOnly, rerecord);
             BeginLinkedSession(p, moviePath);
+            if (rerecord is not null)
+            {
+                AttachRerecordOverlay(rerecord, p);
+                rerecord = null;
+            }
             var extras = new List<string>();
             if (_cfg.TasHudEnabled) extras.Add("TAS-HUD");
             if (_cfg.TasFastForwardEnabled && _cfg.TasFastForwardFrame > 0) extras.Add($"FF->{_cfg.TasFastForwardFrame}");
             if (_cfg.TasAutoSaveEnabled && !readOnly) extras.Add($"Auto-Save/{Math.Max(1, _cfg.TasAutoSaveMinutes)}m");
+            if (readOnly) extras.Add("Rerecord F9");
             var extraText = extras.Count > 0 ? ", " + string.Join(", ", extras) : "";
             SetStatus(
                 $"Movie started: {Path.GetFileName(moviePath)} with {Path.GetFileName(rom)} — " +
@@ -207,9 +251,54 @@ public sealed partial class MainForm
         }
         catch (Exception ex)
         {
+            rerecord?.Dispose();
             if (_stateWatcher is not null) _stateWatcher.Enabled = true;
             SetStatus("Movie launch failed: " + ex.Message, Theme.Bad);
             MessageBox.Show(this, ex.Message, "Movie launch failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private bool TryLaunchRerecordAtFrame(string moviePath, int frameNumber)
+    {
+        if (MovieSessionActive)
+        {
+            SetStatus("A Mupen movie session is still active. Exit it first.", Theme.Bad);
+            return false;
+        }
+        if (!File.Exists(moviePath))
+        {
+            SetStatus("Movie not found: " + moviePath, Theme.Bad);
+            return false;
+        }
+        var rom = MovieLauncher.ResolveRomForMovie(_root, _cfg, _library, moviePath);
+        if (rom is null)
+        {
+            SetStatus("No matching ROM found — select an active game or scan the ROM folder.", Theme.Bad);
+            return false;
+        }
+        LiveRerecordSession? rerecord = null;
+        try
+        {
+            if (_stateWatcher is not null) _stateWatcher.Enabled = false;
+            MovieStateStore.CopyStatesForSession(_root, moviePath);
+            rerecord = LiveRerecordSession.Create(_root, moviePath, frameNumber);
+            var p = MovieLauncher.LaunchMovie(_root, _cfg, moviePath, rom, readOnly: true, rerecord);
+            BeginLinkedSession(p, moviePath);
+            AttachRerecordOverlay(rerecord, p);
+            rerecord = null;
+            SetStatus(
+                $"Rerecord armed: {Path.GetFileName(moviePath)} fast-forwards to frame {frameNumber}, " +
+                $"then backs up, saves state and continues recording — PID {p.Id}",
+                Theme.Good);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            rerecord?.Dispose();
+            if (_stateWatcher is not null) _stateWatcher.Enabled = true;
+            SetStatus("Rerecord launch failed: " + ex.Message, Theme.Bad);
+            MessageBox.Show(this, ex.Message, "Rerecord launch failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return false;
         }
     }
 
